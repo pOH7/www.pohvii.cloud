@@ -1,8 +1,8 @@
 "use client";
 
 import type {
-  ExcalidrawInitialDataState,
   ExcalidrawImperativeAPI,
+  ExcalidrawInitialDataState,
 } from "@excalidraw/excalidraw/types";
 import { useTheme } from "next-themes";
 import dynamic from "next/dynamic";
@@ -25,25 +25,10 @@ const Excalidraw = dynamic(
 );
 
 export interface ExcalidrawViewerProps {
-  /**
-   * Path to an Excalidraw JSON export (served from public/ or a remote URL).
-   */
   src?: string;
-  /**
-   * Provide scene data directly instead of fetching from `src`.
-   */
   initialData?: ExcalidrawInitialDataState | null;
-  /**
-   * When true, the editor renders in read-only mode (default).
-   */
   readOnly?: boolean;
-  /**
-   * Explicit height for the canvas container. Accepts px number or CSS string.
-   */
   height?: number | string;
-  /**
-   * Additional classes for the container.
-   */
   className?: string;
 }
 
@@ -57,15 +42,15 @@ export function ExcalidrawViewer({
   className,
 }: ExcalidrawViewerProps) {
   const excalidrawApiRef = useRef<ExcalidrawImperativeAPI | null>(null);
-  const [sceneData, setSceneData] = useState<ExcalidrawInitialDataState | null>(
-    initialData
-  );
+  const centeredSceneRef = useRef<ExcalidrawInitialDataState | null>(null);
+  const [fetchedScene, setFetchedScene] =
+    useState<ExcalidrawInitialDataState | null>(null);
   const [loading, setLoading] = useState<boolean>(Boolean(src && !initialData));
-  const [error, setError] = useState<string | null>(null);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [apiVersion, setApiVersion] = useState(0);
-  const [hasCentered, setHasCentered] = useState(false);
   const { resolvedTheme } = useTheme();
-  const [viewerTheme, setViewerTheme] = useState<"light" | "dark">("light");
+  const viewerTheme: "light" | "dark" =
+    resolvedTheme === "dark" ? "dark" : "light";
   const viewerUiOptions = useMemo(
     () => ({
       canvasActions: {
@@ -75,20 +60,8 @@ export function ExcalidrawViewer({
     []
   );
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    setViewerTheme(
-      window.document.documentElement.classList.contains("dark")
-        ? "dark"
-        : "light"
-    );
-  }, []);
-
-  useEffect(() => {
-    if (resolvedTheme === "light" || resolvedTheme === "dark") {
-      setViewerTheme(resolvedTheme);
-    }
-  }, [resolvedTheme]);
+  const sceneData = src ? fetchedScene : (initialData ?? null);
+  const error = src ? fetchError : null;
 
   useEffect(() => {
     let cancelled = false;
@@ -97,7 +70,7 @@ export function ExcalidrawViewer({
 
     async function loadScene(source: string) {
       setLoading(true);
-      setError(null);
+      setFetchError(null);
       try {
         const response = await fetch(source);
         if (!response.ok) {
@@ -105,11 +78,11 @@ export function ExcalidrawViewer({
         }
         const data = (await response.json()) as ExcalidrawInitialDataState;
         if (!cancelled) {
-          setSceneData(data);
+          setFetchedScene(data);
         }
       } catch (err) {
         if (!cancelled) {
-          setError(
+          setFetchError(
             err instanceof Error ? err.message : "Unknown error fetching scene"
           );
         }
@@ -127,23 +100,12 @@ export function ExcalidrawViewer({
     };
   }, [src]);
 
-  useEffect(() => {
-    if (!src) {
-      setSceneData(initialData ?? null);
-      setError(null);
-    }
-  }, [initialData, src]);
-
   const resolvedHeight = useMemo(() => {
     if (typeof height === "number") {
       return `${height}px`;
     }
     return height;
   }, [height]);
-
-  useEffect(() => {
-    setHasCentered(false);
-  }, [sceneData]);
 
   useEffect(() => {
     const api = excalidrawApiRef.current;
@@ -158,7 +120,8 @@ export function ExcalidrawViewer({
   }, [viewerTheme, apiVersion]);
 
   useEffect(() => {
-    if (loading || hasCentered || !apiVersion) return;
+    if (loading || !apiVersion || !sceneData) return;
+    if (centeredSceneRef.current === sceneData) return;
     const api = excalidrawApiRef.current;
     if (!api) return;
 
@@ -168,11 +131,11 @@ export function ExcalidrawViewer({
         viewportZoomFactor: 0.9,
         animate: true,
       });
-      setHasCentered(true);
+      centeredSceneRef.current = sceneData;
     });
 
     return () => cancelAnimationFrame(frameId);
-  }, [loading, hasCentered, apiVersion, sceneData]);
+  }, [loading, apiVersion, sceneData]);
 
   const handleExcalidrawApi = useCallback((api: ExcalidrawImperativeAPI) => {
     excalidrawApiRef.current = api;
@@ -183,7 +146,7 @@ export function ExcalidrawViewer({
     return (
       <div
         className={cn(
-          "rounded-md border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive",
+          "rounded-lg border border-destructive/40 bg-destructive/10 p-6 text-sm text-destructive",
           className
         )}
       >
@@ -196,7 +159,7 @@ export function ExcalidrawViewer({
     return (
       <div
         className={cn(
-          "flex w-full items-center justify-center rounded-lg border border-border bg-muted/30 text-sm text-muted-foreground",
+          "flex w-full items-center justify-center rounded-lg border border-border bg-card text-sm text-muted-foreground",
           className
         )}
         style={{ height: resolvedHeight }}
@@ -209,7 +172,7 @@ export function ExcalidrawViewer({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-lg border border-border shadow-sm",
+        "my-6 overflow-hidden rounded-lg border border-border",
         className
       )}
       style={{ height: resolvedHeight }}

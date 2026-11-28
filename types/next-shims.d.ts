@@ -62,8 +62,8 @@ declare module "next/dynamic" {
 declare module "next/font/google" {
   import type { FontOptions, FontResult } from "vinext/shims/font-google-base";
 
-  export function IBM_Plex_Mono(options?: FontOptions): FontResult;
-  export function IBM_Plex_Sans(options?: FontOptions): FontResult;
+  export function Geist(options?: FontOptions): FontResult;
+  export function Geist_Mono(options?: FontOptions): FontResult;
 }
 
 declare module "next/headers" {

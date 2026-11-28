@@ -1,11 +1,11 @@
 "use client";
 
-import { List, X } from "lucide-react";
-import { useEffect, useRef, useState, useId } from "react";
-import { Activity } from "react";
+import { Activity, useEffect, useId, useRef, useState } from "react";
+import { List } from "reicon-react/icons/List";
+import { Xmark } from "reicon-react/icons/Xmark";
 
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { UiIcon } from "@/components/ui/icon";
 import { type TOCItem } from "@/hooks/use-reading-progress";
 
 export interface TableOfContentsProps {
@@ -25,10 +25,10 @@ export function TableOfContents({
   const mobilePanelId = `toc-panel-${baseId}`;
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const desktopScrollRef = useRef<HTMLDivElement>(null);
-  const mobileScrollRef = useRef<HTMLDivElement>(null);
+  const mobileScrollRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    const centerActive = (container: HTMLDivElement | null) => {
+    const centerActive = (container: HTMLElement | null) => {
       if (!container) return;
       if (container.scrollHeight <= container.clientHeight) return;
       const target = container.querySelector<HTMLElement>(
@@ -63,18 +63,23 @@ export function TableOfContents({
     setIsMobileOpen(false);
   };
 
+  if (items.length === 0) {
+    return null;
+  }
+
   return (
     <>
-      <div className="fixed right-6 bottom-22 z-40 lg:hidden [&_button]:cursor-pointer">
+      <div className="fixed right-6 bottom-20 z-40 lg:hidden [&_button]:cursor-pointer">
         <Button
           onClick={() => setIsMobileOpen(true)}
+          variant="secondary"
           size="icon"
-          className="size-11 rounded-full"
+          className="size-12 rounded-full border border-border bg-popover text-foreground shadow-sm hover:bg-accent"
           aria-label="Open table of contents"
           aria-expanded={isMobileOpen}
           aria-controls={mobilePanelId}
         >
-          <List className="size-5" />
+          <UiIcon icon={List} />
         </Button>
       </div>
 
@@ -83,35 +88,35 @@ export function TableOfContents({
           <>
             <button
               type="button"
-              className="fixed inset-0 z-50 bg-black/35 lg:hidden"
+              className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs lg:hidden"
               onClick={() => setIsMobileOpen(false)}
               aria-label="Close table of contents"
             />
 
-            <div
-              className="fixed inset-x-0 bottom-0 z-50 max-h-[80vh] overflow-y-auto overscroll-contain rounded-t-md border-t border-border bg-background lg:hidden [&_button]:cursor-pointer"
+            <dialog
+              open
+              className="fixed inset-x-0 bottom-0 z-50 m-0 max-h-[80vh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-xl border-0 border-t border-border bg-popover p-0 text-foreground lg:hidden [&_button]:cursor-pointer"
               id={mobilePanelId}
-              role="dialog"
               aria-modal="true"
               aria-labelledby={mobileTitleId}
               ref={mobileScrollRef}
             >
-              <div className="p-4">
-                <div className="mb-3 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <List className="size-4 text-primary" />
-                    <h3 id={mobileTitleId} className="text-sm font-semibold">
-                      In this article
-                    </h3>
-                  </div>
+              <div className="space-y-4 p-6">
+                <div className="flex items-center justify-between">
+                  <h3
+                    id={mobileTitleId}
+                    className="text-base font-semibold text-foreground"
+                  >
+                    On this page
+                  </h3>
                   <Button
                     variant="ghost"
-                    size="sm"
+                    size="icon"
                     onClick={() => setIsMobileOpen(false)}
-                    className="size-8 rounded-full p-0"
+                    className="size-8 rounded-full"
                     aria-label="Close table of contents"
                   >
-                    <X className="size-4" />
+                    <UiIcon icon={Xmark} />
                   </Button>
                 </div>
                 <nav className="space-y-1" aria-labelledby={mobileTitleId}>
@@ -123,16 +128,16 @@ export function TableOfContents({
                       aria-current={
                         activeSection === item.id ? "true" : undefined
                       }
-                      className={`block w-full border-l-2 border-transparent px-3 py-1.5 text-left text-sm transition-colors ${
+                      className={`block w-full rounded-sm py-2 pr-3 text-left text-sm transition-colors ${
                         item.level === 4
-                          ? "pl-8"
+                          ? "pl-9"
                           : item.level === 3
                             ? "pl-6"
                             : "pl-3"
                       } ${
                         activeSection === item.id
-                          ? "border-l-primary bg-accent text-accent-foreground"
-                          : "hover:border-l-border hover:bg-accent/50"
+                          ? "bg-accent font-medium text-primary"
+                          : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
                       }`}
                     >
                       {item.title}
@@ -140,46 +145,49 @@ export function TableOfContents({
                   ))}
                 </nav>
               </div>
-            </div>
+            </dialog>
           </>
         )}
       </Activity>
 
       <aside
-        className="sticky top-24 hidden max-h-[calc(100vh-8rem)] w-72 self-start overflow-y-auto overscroll-contain lg:block [&_button]:cursor-pointer"
+        className="sticky top-24 hidden max-h-[calc(100vh-8rem)] w-64 shrink-0 self-start overflow-y-auto overscroll-contain lg:block [&_button]:cursor-pointer"
         ref={desktopScrollRef}
       >
-        <Card className="gap-0 rounded-md p-3">
-          <div className="mb-2 flex items-center gap-2">
-            <List className="size-3.5 text-primary" />
-            <h3 id={desktopTitleId} className="text-xs font-semibold">
-              In this article
-            </h3>
-          </div>
-          <nav className="space-y-0.5 text-xs" aria-labelledby={desktopTitleId}>
+        <div className="space-y-4">
+          <h3
+            id={desktopTitleId}
+            className="text-sm font-semibold text-foreground"
+          >
+            On this page
+          </h3>
+          <nav
+            className="space-y-1 border-l border-border text-sm"
+            aria-labelledby={desktopTitleId}
+          >
             {items.map((item) => (
               <button
                 key={item.id}
                 onClick={() => onItemClick(item.id)}
                 data-id={item.id}
                 aria-current={activeSection === item.id ? "true" : undefined}
-                className={`block w-full border-l-2 border-transparent px-1.5 py-0.5 text-left leading-tight transition-colors ${
+                className={`-ml-px block w-full border-l-2 py-1 pr-2 text-left leading-snug transition-colors ${
                   item.level === 4
-                    ? "pl-4 text-[10px]"
+                    ? "pl-6 text-xs"
                     : item.level === 3
-                      ? "pl-3 text-[10px]"
-                      : "text-[11px]"
+                      ? "pl-5 text-xs"
+                      : "pl-3 text-sm"
                 } ${
                   activeSection === item.id
-                    ? "border-l-primary bg-accent text-accent-foreground"
-                    : "hover:border-l-border hover:text-primary"
+                    ? "border-l-primary font-medium text-foreground"
+                    : "border-l-transparent text-muted-foreground hover:border-l-border hover:text-foreground"
                 }`}
               >
                 {item.title}
               </button>
             ))}
           </nav>
-        </Card>
+        </div>
       </aside>
     </>
   );

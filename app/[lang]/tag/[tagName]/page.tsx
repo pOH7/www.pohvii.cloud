@@ -1,11 +1,12 @@
-import { Tag } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Tag } from "reicon-react/icons/Tag";
 
 import { AnimatedSectionHeader } from "@/components/blog/animated-section-header";
 import { BlogCard } from "@/components/blog/blog-card";
 import { TagLinksFooter } from "@/components/footer";
 import { Badge } from "@/components/ui/badge";
+import { UiIcon } from "@/components/ui/icon";
 import {
   Pagination,
   PaginationContent,
@@ -17,6 +18,11 @@ import {
 import { supportedLangs } from "@/lib/i18n";
 import { getAllPostsWithIds } from "@/lib/self-healing-blog";
 import { buildLanguageAlternates, buildListingMetadata } from "@/lib/seo";
+import {
+  matchesTagSlug,
+  resolveTagDisplayName,
+  toTagSlug,
+} from "@/lib/tag-slug";
 
 const POSTS_PER_PAGE = 10;
 
@@ -24,51 +30,47 @@ export default async function TagPage(
   props: PageProps<"/[lang]/tag/[tagName]">
 ) {
   const { lang, tagName } = await props.params;
-  const decodedTagName = decodeURIComponent(tagName);
+  const decodedTagParam = decodeURIComponent(tagName);
 
-  // Get all posts and filter by tag
   const allPosts = getAllPostsWithIds(lang);
   const taggedPosts = allPosts.filter((post) =>
-    post.tags.some((tag) => tag.toLowerCase() === decodedTagName.toLowerCase())
+    post.tags.some((tag) => matchesTagSlug(tag, decodedTagParam))
   );
 
-  // If no posts found for this tag, return 404
   if (taggedPosts.length === 0) {
     notFound();
   }
+
+  const displayTagName = resolveTagDisplayName(
+    taggedPosts.flatMap((post) => post.tags),
+    decodedTagParam
+  );
+  const tagSlug = toTagSlug(displayTagName);
 
   const totalPages = Math.ceil(taggedPosts.length / POSTS_PER_PAGE);
   const currentPage = 1;
   const paginatedPosts = taggedPosts.slice(0, POSTS_PER_PAGE);
 
-  // Generate other tag links for footer
   const allTags = Array.from(new Set(allPosts.flatMap((post) => post.tags)))
     .filter(Boolean)
-    .filter((tag) => tag.toLowerCase() !== decodedTagName.toLowerCase())
+    .filter((tag) => !matchesTagSlug(tag, decodedTagParam))
     .slice(0, 10);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      {/* Header Section */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-12 md:px-8">
-        <div className="mb-4 flex items-center gap-2">
-          <Tag className="size-6 text-primary" />
-          <Badge
-            variant="secondary"
-            className="cursor-default px-3 py-1 text-lg"
-          >
-            {decodedTagName}
-          </Badge>
+      <section className="mx-auto w-full max-w-5xl px-6 pt-20 pb-12 md:px-8 md:pt-28">
+        <div className="mb-6 flex items-center gap-2">
+          <UiIcon icon={Tag} className="text-primary" />
+          <Badge variant="secondary">{displayTagName}</Badge>
         </div>
         <AnimatedSectionHeader
-          title={`Articles about ${decodedTagName}`}
-          subtitle={`${taggedPosts.length} article${taggedPosts.length !== 1 ? "s" : ""} found`}
+          title={`Articles about ${displayTagName}`}
+          subtitle={`${taggedPosts.length} article${taggedPosts.length !== 1 ? "s" : ""}`}
         />
       </section>
 
-      {/* Posts List - One per line */}
-      <section className="mx-auto w-full max-w-7xl px-4 pb-16 md:px-8">
-        <div className="mb-16 space-y-6">
+      <section className="mx-auto w-full max-w-5xl px-6 pb-20 md:px-8">
+        <div className="space-y-6">
           {paginatedPosts.map((post, index) => (
             <BlogCard
               key={`${post.slug}-${currentPage}`}
@@ -87,9 +89,8 @@ export default async function TagPage(
           ))}
         </div>
 
-        {/* Pagination */}
         {totalPages > 1 && (
-          <div className="mb-16 flex justify-center">
+          <div className="mt-16 flex justify-center">
             <Pagination>
               <PaginationContent>
                 <PaginationItem>
@@ -99,7 +100,6 @@ export default async function TagPage(
                   />
                 </PaginationItem>
 
-                {/* Page numbers */}
                 {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
                   const pageNumber = i + 1;
                   return (
@@ -107,11 +107,10 @@ export default async function TagPage(
                       <PaginationLink
                         href={
                           pageNumber === 1
-                            ? `/${lang}/tag/${encodeURIComponent(tagName)}`
-                            : `/${lang}/tag/${encodeURIComponent(tagName)}/page/${pageNumber}`
+                            ? `/${lang}/tag/${encodeURIComponent(tagSlug)}`
+                            : `/${lang}/tag/${encodeURIComponent(tagSlug)}/page/${pageNumber}`
                         }
                         isActive={currentPage === pageNumber}
-                        className="transition-transform hover:scale-110"
                       >
                         {pageNumber}
                       </PaginationLink>
@@ -123,7 +122,7 @@ export default async function TagPage(
                   <PaginationNext
                     href={
                       currentPage < totalPages
-                        ? `/${lang}/tag/${encodeURIComponent(tagName)}/page/2`
+                        ? `/${lang}/tag/${encodeURIComponent(tagSlug)}/page/2`
                         : "#"
                     }
                     className={
@@ -139,7 +138,6 @@ export default async function TagPage(
         )}
       </section>
 
-      {/* Footer with Related Tag Links */}
       <TagLinksFooter allTags={allTags} lang={lang} />
     </div>
   );
@@ -149,17 +147,22 @@ export async function generateMetadata(
   props: PageProps<"/[lang]/tag/[tagName]">
 ): Promise<Metadata> {
   const { lang, tagName } = await props.params;
-  const decodedTagName = decodeURIComponent(tagName);
-  const encodedTagName = encodeURIComponent(decodedTagName);
-  const description = `Discover all articles about ${decodedTagName}. Learn about web development, programming, and more.`;
+  const decodedTagParam = decodeURIComponent(tagName);
+  const allPosts = getAllPostsWithIds(lang);
+  const displayTagName = resolveTagDisplayName(
+    allPosts.flatMap((post) => post.tags),
+    decodedTagParam
+  );
+  const encodedTagSlug = encodeURIComponent(toTagSlug(displayTagName));
+  const description = `Discover all articles about ${displayTagName}. Learn about web development, programming, and more.`;
 
   return buildListingMetadata({
-    title: `${decodedTagName} Articles`,
+    title: `${displayTagName} Articles`,
     description,
-    canonicalPath: `/${lang}/tag/${encodedTagName}/`,
+    canonicalPath: `/${lang}/tag/${encodedTagSlug}/`,
     alternates: buildLanguageAlternates(
       supportedLangs,
-      (supportedLang) => `/${supportedLang}/tag/${encodedTagName}/`
+      (supportedLang) => `/${supportedLang}/tag/${encodedTagSlug}/`
     ),
     image: "/og-blog.svg",
     twitterImage: "/twitter-blog.svg",
@@ -170,9 +173,14 @@ export function generateStaticParams() {
   const params: { lang: string; tagName: string }[] = [];
   for (const lang of supportedLangs) {
     const allPosts = getAllPostsWithIds(lang);
-    const allTags = Array.from(new Set(allPosts.flatMap((post) => post.tags)));
-    for (const tag of allTags) {
-      params.push({ lang, tagName: encodeURIComponent(tag) });
+    const seenSlugs = new Set<string>();
+    for (const post of allPosts) {
+      for (const tag of post.tags) {
+        const slug = toTagSlug(tag);
+        if (!slug || seenSlugs.has(slug.toLowerCase())) continue;
+        seenSlugs.add(slug.toLowerCase());
+        params.push({ lang, tagName: slug });
+      }
     }
   }
   return params;

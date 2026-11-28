@@ -1,11 +1,12 @@
 "use client";
 
 import { useLenis } from "lenis/react";
-import { ArrowLeft, Folder } from "lucide-react";
 import Link from "next/link";
 import { memo, useCallback, useRef, type RefObject } from "react";
+import { ArrowLeft } from "reicon-react/icons/ArrowLeft";
 
 import { Button } from "@/components/ui/button";
+import { UiIcon } from "@/components/ui/icon";
 import { useReadingProgress } from "@/hooks/use-reading-progress";
 
 import { ArticleHeader } from "./article-header";
@@ -118,16 +119,16 @@ export function BlogArticle({
 
   return (
     <div className="min-h-screen overflow-x-clip bg-background text-foreground">
-      <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-4 md:px-8">
-        <Link href={`/${lang}/blog`}>
-          <Button variant="outline" className="inline-flex items-center gap-2">
-            <ArrowLeft className="size-4" />
+      <div className="mx-auto w-full max-w-6xl px-6 pt-12 pb-6 md:px-8 md:pt-16">
+        <Button asChild variant="ghost" size="sm" className="-ml-3">
+          <Link href={`/${lang}/blog`}>
+            <UiIcon icon={ArrowLeft} />
             Back to Blog
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </div>
 
-      <div className="mx-auto mb-8 w-full max-w-6xl px-4 md:px-8">
+      <div className="mx-auto mb-8 w-full max-w-6xl px-6 md:px-8">
         <MemoizedArticleHeader
           title={post.title}
           description={post.description}
@@ -145,7 +146,7 @@ export function BlogArticle({
         />
       </div>
 
-      <div className="mx-auto flex w-full max-w-6xl items-start gap-8 px-4 md:px-8">
+      <div className="mx-auto flex w-full max-w-6xl items-start gap-12 px-6 md:px-8">
         <MemoizedBlogArticleContent contentRef={contentRef}>
           {children}
         </MemoizedBlogArticleContent>
@@ -153,9 +154,9 @@ export function BlogArticle({
         <MemoizedArticleTOC contentRef={contentRef} />
       </div>
 
-      <MemoizedArticleFooter category={post.category} lang={lang} />
+      <MemoizedArticleFooter lang={lang} />
 
-      <div className="mx-auto w-full max-w-6xl px-4 md:px-8">
+      <div className="mx-auto w-full max-w-6xl px-6 md:px-8">
         <MemoizedKeepReading
           {...(adjacentPosts?.previous
             ? { previous: adjacentPosts.previous }
@@ -165,13 +166,13 @@ export function BlogArticle({
         />
       </div>
 
-      <div className="mx-auto w-full max-w-6xl px-4 md:px-8">
+      <div className="mx-auto w-full max-w-6xl px-6 md:px-8">
         <div id="comments" className="scroll-mt-24">
           <MemoizedGiscusComments term={post.id} />
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-6xl px-4 pb-24 md:px-8">
+      <div className="mx-auto w-full max-w-6xl px-6 pb-28 md:px-8">
         <MemoizedRelatedPosts posts={relatedPosts} lang={lang} maxPosts={2} />
       </div>
     </div>
@@ -185,8 +186,8 @@ interface BlogArticleContentProps {
 
 function BlogArticleContent({ contentRef, children }: BlogArticleContentProps) {
   return (
-    <article className="max-w-4xl min-w-0 flex-1">
-      <div ref={contentRef} className="blog-article-content mb-12">
+    <article className="max-w-[72ch] min-w-0 flex-1">
+      <div ref={contentRef} className="blog-article-content mb-16">
         {children}
       </div>
     </article>
@@ -211,30 +212,19 @@ function ArticleTOC({ contentRef }: ArticleTOCProps) {
 }
 
 interface ArticleFooterProps {
-  category: string;
   lang: string;
 }
 
-function ArticleFooter({ category, lang }: ArticleFooterProps) {
+function ArticleFooter({ lang }: ArticleFooterProps) {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 md:px-8">
-      <footer className="mb-12 border-t [border-top-style:dotted] pt-8">
-        <div className="mb-6 flex items-center gap-2 text-xs">
-          <Folder className="size-4 text-primary" />
-          <span className="text-primary">{category}</span>
-        </div>
-
-        <div className="flex items-center justify-between">
+    <div className="mx-auto w-full max-w-6xl px-6 md:px-8">
+      <footer className="py-8">
+        <Button asChild variant="ghost" size="sm" className="-ml-3">
           <Link href={`/${lang}/blog`}>
-            <Button
-              variant="outline"
-              className="inline-flex items-center gap-2"
-            >
-              <ArrowLeft className="size-4" />
-              All Posts
-            </Button>
+            <UiIcon icon={ArrowLeft} />
+            All Posts
           </Link>
-        </div>
+        </Button>
       </footer>
     </div>
   );

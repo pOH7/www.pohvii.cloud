@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 
 import { GoogleAnalytics } from "@/components/analytics/google-analytics";
@@ -8,24 +8,23 @@ import { BackToTop } from "@/components/back-to-top";
 import { Header } from "@/components/header";
 import { LenisProvider } from "@/components/lenis-provider";
 import { ThemeProvider } from "@/components/theme-provider";
-import { TopBar } from "@/components/top-bar";
 import { TopLoader } from "@/components/top-loader";
 
 import "lenis/dist/lenis.css";
 import "../globals.css";
 import { getDictionary } from "./dictionaries";
 
-const ibmPlexSans = IBM_Plex_Sans({
+const geistSans = Geist({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-markdown-sans",
+  variable: "--font-geist-sans",
   display: "swap",
 });
 
-const ibmPlexMono = IBM_Plex_Mono({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-markdown-mono",
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
@@ -37,7 +36,6 @@ export const metadata: Metadata = {
   description:
     "Software Engineer specializing in modern web technologies. Sharing insights on Java, Spring Boot, Node.js, React, and software engineering best practices.",
   keywords: [
-    "Software Engineer",
     "Software Engineer",
     "Java Developer",
     "Spring Boot",
@@ -116,7 +114,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#202124" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0d" },
   ],
 };
 
@@ -149,7 +147,11 @@ export default async function LangLayout(props: LayoutProps<"/[lang]">) {
   };
 
   return (
-    <html lang={lang} suppressHydrationWarning>
+    <html
+      lang={lang}
+      className={`${geistSans.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         {enableReactDiagnostics && (
           <>
@@ -171,17 +173,16 @@ export default async function LangLayout(props: LayoutProps<"/[lang]">) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className={`${ibmPlexSans.variable} ${ibmPlexMono.variable}`}>
+      <body>
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-1100 focus:rounded-sm focus:bg-background focus:px-3 focus:py-2 focus:text-foreground focus:ring-2 focus:ring-ring focus:outline-none"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-1100 focus:rounded-sm focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:text-foreground focus:ring-2 focus:ring-ring focus:outline-none"
         >
           {skipToContentLabel}
         </a>
         <TopLoader />
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <LenisProvider>
-            <TopBar />
             <Header dictionary={dictionary} lang={lang} />
             <main id="main-content" tabIndex={-1}>
               {children}
@@ -189,7 +190,6 @@ export default async function LangLayout(props: LayoutProps<"/[lang]">) {
             <BackToTop />
           </LenisProvider>
 
-          {/* Analytics Components - Only in production */}
           {isProduction && (
             <>
               <GoogleAnalytics gaId="G-MV6S5XS1V6" />

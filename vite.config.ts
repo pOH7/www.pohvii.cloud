@@ -12,8 +12,8 @@ import remarkGfm from "remark-gfm";
 import vinext from "vinext";
 import { defineConfig, type Plugin } from "vite";
 
-import { getWorkerSafeHighlighter } from "./lib/mdx-highlighter";
-import rehypeNumberedHeadings from "./lib/rehypeNumberedHeadings";
+import { getWorkerSafeHighlighter } from "./lib/mdx-highlighter.ts";
+import rehypeNumberedHeadings from "./lib/rehypeNumberedHeadings.ts";
 
 const blogRawPrefix = "\0blog-mdx-raw:";
 
@@ -48,78 +48,85 @@ function blogMdxRawPlugin(): Plugin {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [
     blogMdxRawPlugin(),
-    mdx({
-      include: ["**/content/blog/**/*.{md,mdx}"],
-      jsxImportSource: "react",
-      remarkPlugins: [remarkFrontmatter, remarkGfm],
-      rehypePlugins: [
-        rehypeSlug,
-        rehypeNumberedHeadings,
-        [
-          rehypePrettyCode,
-          {
-            keepBackground: false,
-            theme: {
-              light: "github-light-default",
-              dark: "github-dark-default",
-            },
-            getHighlighter: getWorkerSafeHighlighter,
-            onVisitLine(node: Element) {
-              if (node.children.length === 0) {
-                const space: Text = { type: "text", value: " " };
-                node.children = [space];
-              }
-
-              const first = node.children[0];
-              if (first && "type" in first && first.type === "text") {
-                const v = first.value;
-                const mark = v.trimStart().charAt(0);
-                const leading = v.match(/^\s*/)?.[0] || "";
-                if (
-                  mark === "+" ||
-                  mark === "-" ||
-                  mark === "~" ||
-                  mark === "!"
-                ) {
-                  const map: Record<string, string> = {
-                    "+": "add",
-                    "-": "remove",
-                    "~": "change",
-                    "!": "change",
-                  };
-                  if (!node.properties) node.properties = {};
-                  (node.properties as Record<string, unknown>)["data-diff"] =
-                    map[mark];
-                  first.value =
-                    leading + v.trimStart().slice(1).replace(/^\s/, "");
+    {
+      enforce: "pre",
+      ...mdx({
+        include: ["**/content/blog/**/*.{md,mdx}"],
+        jsxImportSource: "react",
+        remarkPlugins: [remarkFrontmatter, remarkGfm],
+        rehypePlugins: [
+          rehypeSlug,
+          rehypeNumberedHeadings,
+          [
+            rehypePrettyCode,
+            {
+              keepBackground: false,
+              theme: {
+                light: "github-light-default",
+                dark: "github-dark-default",
+              },
+              getHighlighter: getWorkerSafeHighlighter,
+              onVisitLine(node: Element) {
+                if (node.children.length === 0) {
+                  const space: Text = { type: "text", value: " " };
+                  node.children = [space];
                 }
-              }
+
+                const first = node.children[0];
+                if (first && "type" in first && first.type === "text") {
+                  const v = first.value;
+                  const mark = v.trimStart().charAt(0);
+                  const leading = v.match(/^\s*/)?.[0] || "";
+                  if (
+                    mark === "+" ||
+                    mark === "-" ||
+                    mark === "~" ||
+                    mark === "!"
+                  ) {
+                    const map: Record<string, string> = {
+                      "+": "add",
+                      "-": "remove",
+                      "~": "change",
+                      "!": "change",
+                    };
+                    if (!node.properties) node.properties = {};
+                    (node.properties as Record<string, unknown>)["data-diff"] =
+                      map[mark];
+                    first.value =
+                      leading + v.trimStart().slice(1).replace(/^\s/, "");
+                  }
+                }
+              },
             },
-          },
+          ],
+          [
+            rehypeAutolinkHeadings,
+            {
+              behavior: "prepend",
+              properties: {
+                className: ["heading-anchor"],
+                ariaLabel: "Link to this section",
+              },
+              content: {
+                type: "text",
+                value: "",
+              },
+            },
+          ],
         ],
-        [
-          rehypeAutolinkHeadings,
-          {
-            behavior: "prepend",
-            properties: {
-              className: ["heading-anchor"],
-              ariaLabel: "Link to this section",
-            },
-            content: {
-              type: "text",
-              value: "",
-            },
-          },
-        ],
-      ],
-    }),
+      }),
+    },
     vinext(),
-    cloudflare({
-      configPath: "wrangler.build.jsonc",
-      viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
-    }),
+    ...(command === "build"
+      ? [
+          cloudflare({
+            configPath: "wrangler.build.jsonc",
+            viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
+          }),
+        ]
+      : []),
   ],
-});
+}));

@@ -1,9 +1,11 @@
 "use client";
 
-import { Check, Copy } from "lucide-react";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { Check } from "reicon-react/icons/Check";
+import { Copy } from "reicon-react/icons/Copy";
 
 import { Button } from "@/components/ui/button";
+import { UiIcon } from "@/components/ui/icon";
 
 interface CopyMarkdownButtonProps {
   onCopy?: () => Promise<boolean>;
@@ -36,13 +38,12 @@ function CopyMarkdownButton({ onCopy }: CopyMarkdownButtonProps) {
 
   return (
     <Button
-      variant="outline"
+      variant="secondary"
       size="sm"
-      className="inline-flex cursor-pointer items-center gap-2"
       onClick={() => void handleCopyClick()}
       disabled={!onCopy}
     >
-      {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+      <UiIcon icon={copied ? Check : Copy} />
       {copied ? "Copied" : "Copy Markdown"}
     </Button>
   );

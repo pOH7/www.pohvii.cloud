@@ -4,40 +4,37 @@ import Tag from "@/components/blog/tag";
 import { getAllTags } from "@/lib/blog";
 import { supportedLangs } from "@/lib/i18n";
 import { buildLanguageAlternates, buildListingMetadata } from "@/lib/seo";
+import { toTagSlug } from "@/lib/tag-slug";
 
 export default async function TagsPage(props: PageProps<"/[lang]/tag">) {
   const { lang } = await props.params;
-
-  // Get all tags with their post counts
   const tags = getAllTags(lang);
 
   return (
     <section
-      className="mx-auto flex max-w-5xl flex-col gap-8 px-4 pt-16 pb-8"
+      className="mx-auto flex max-w-5xl flex-col gap-12 px-6 py-20 md:px-8 md:py-28"
       aria-labelledby="tags-page-title"
     >
-      <div>
-        <h1
-          id="tags-page-title"
-          className="mb-4 text-4xl font-bold md:text-5xl"
-        >
-          All <span className="text-muted-foreground">#</span>tags used on
-          articles across the site
-        </h1>
-      </div>
+      <h1
+        id="tags-page-title"
+        className="max-w-3xl text-4xl/tight font-semibold tracking-tight md:text-5xl/tight"
+      >
+        All <span className="text-muted-foreground">#</span>tags used on
+        articles across the site
+      </h1>
 
       {tags.length === 0 ? (
         <div className="py-12 text-center">
-          <p className="text-xl text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             No tags found. Check back later!
           </p>
         </div>
       ) : (
-        <div className="mb-20 flex flex-row flex-wrap gap-2 text-xl">
+        <div className="flex flex-wrap gap-3">
           {tags.map((tag) => (
             <Tag
               key={`tag-cloud-${tag.name}`}
-              href={`/${lang}/tag/${encodeURIComponent(tag.name)}`}
+              href={`/${lang}/tag/${encodeURIComponent(toTagSlug(tag.name))}`}
               count={tag.count}
             >
               {tag.name}

@@ -1,12 +1,11 @@
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  MoreHorizontalIcon,
-} from "lucide-react";
 import * as React from "react";
+import { ChevronLeft } from "reicon-react/icons/ChevronLeft";
+import { ChevronRight } from "reicon-react/icons/ChevronRight";
+import { MoreH } from "reicon-react/icons/MoreH";
 
 import type { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button";
+import { UiIcon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
@@ -56,9 +55,10 @@ function PaginationLink({
       data-active={isActive}
       className={cn(
         buttonVariants({
-          variant: isActive ? "outline" : "ghost",
+          variant: isActive ? "secondary" : "ghost",
           size,
         }),
+        isActive && "font-semibold text-foreground",
         className
       )}
       {...props}
@@ -74,10 +74,10 @@ function PaginationPrevious({
     <PaginationLink
       aria-label="Go to previous page"
       size="default"
-      className={cn("gap-1 px-2.5 sm:pl-2.5", className)}
+      className={cn("gap-1 px-3", className)}
       {...props}
     >
-      <ChevronLeftIcon />
+      <UiIcon icon={ChevronLeft} />
       <span className="hidden sm:block">Previous</span>
     </PaginationLink>
   );
@@ -91,11 +91,11 @@ function PaginationNext({
     <PaginationLink
       aria-label="Go to next page"
       size="default"
-      className={cn("gap-1 px-2.5 sm:pr-2.5", className)}
+      className={cn("gap-1 px-3", className)}
       {...props}
     >
       <span className="hidden sm:block">Next</span>
-      <ChevronRightIcon />
+      <UiIcon icon={ChevronRight} />
     </PaginationLink>
   );
 }
@@ -108,10 +108,10 @@ function PaginationEllipsis({
     <span
       aria-hidden
       data-slot="pagination-ellipsis"
-      className={cn("flex size-9 items-center justify-center", className)}
+      className={cn("flex size-10 items-center justify-center", className)}
       {...props}
     >
-      <MoreHorizontalIcon className="size-4" />
+      <UiIcon icon={MoreH} />
       <span className="sr-only">More pages</span>
     </span>
   );

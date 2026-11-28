@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { createElement } from "react";
 
 import { BlogArticle, type BlogPost } from "@/components/blog";
 import { mdxComponents } from "@/components/mdx-components";
@@ -157,7 +158,7 @@ export default async function BlogDetailPage(
         lang={lang}
         markdownSource={mdx.rawContent}
       >
-        <MdxContent components={mdxComponents} />
+        {createElement(MdxContent, { components: mdxComponents })}
       </BlogArticle>
     </>
   );

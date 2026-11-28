@@ -2,8 +2,10 @@
 
 import { useLenis } from "lenis/react";
 import * as React from "react";
+import { ArrowUp } from "reicon-react/icons/ArrowUp";
 
 import { Button } from "@/components/ui/button";
+import { UiIcon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 
 interface BackToTopProps {
@@ -47,24 +49,12 @@ export function BackToTop({ threshold = 300, className }: BackToTopProps) {
     >
       <Button
         onClick={scrollToTop}
+        variant="secondary"
         size="icon"
-        className="size-12 rounded-full shadow-lg"
+        className="size-12 rounded-full border border-border bg-popover text-foreground shadow-sm hover:bg-accent"
         aria-label="Back to top"
       >
-        <svg
-          className="size-5"
-          fill="none"
-          strokeWidth="2"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M5 10l7-7m0 0l7 7m-7-7v18"
-          />
-        </svg>
+        <UiIcon icon={ArrowUp} />
       </Button>
     </div>
   );

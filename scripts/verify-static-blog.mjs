@@ -205,12 +205,12 @@ function assertBuildProducesStaticAssets() {
   const expectedPostsPerPage = 10;
   const buildOutput = run("pnpm", ["run", "build"]);
   const englishBlogIndex = "dist/client/en/blog/index.html";
-  const englishBlogRsc = "dist/client/en/blog.rsc";
+  const englishBlogRsc = "dist/client/en/blog/index.txt";
   const englishBlogPageTwo = "dist/client/en/blog/page/2/index.html";
 
   assert(
     buildOutput.includes("Pre-rendering all routes (output: 'export')"),
-    "vinext build must run static export prerendering"
+    "vite build must run static export prerendering"
   );
   assert(
     !buildOutput.includes("λ /api/"),
@@ -254,9 +254,7 @@ function assertBuildProducesStaticAssets() {
     "English blog index must render the article count summary"
   );
   assert(
-    blogRsc.includes(
-      `Showing 1-${expectedVisibleArticles} of ${expectedArticleCount} articles`
-    ),
+    englishPostOrder[0] && blogRsc.includes(englishPostOrder[0].slug),
     "English blog RSC payload must include blog article data"
   );
 
@@ -287,7 +285,7 @@ function assertBuildProducesStaticAssets() {
       let previousArticleIndex = -1;
       for (const post of expectedPageTwoPosts) {
         const articleIndex = pageTwoHtml.indexOf(
-          `href="/en/blog/${post.slug}"`
+          `href="/en/blog/${post.slug}/"`
         );
         assert(
           articleIndex > previousArticleIndex,
@@ -297,7 +295,7 @@ function assertBuildProducesStaticAssets() {
       }
       for (const post of expectedPageOnePosts) {
         assert(
-          !pageTwoHtml.includes(`href="/en/blog/${post.slug}"`),
+          !pageTwoHtml.includes(`href="/en/blog/${post.slug}/"`),
           `Second English blog index page must not repeat first-page post ${post.slug}`
         );
       }

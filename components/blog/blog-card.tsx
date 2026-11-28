@@ -1,8 +1,11 @@
 "use client";
 
-import { Calendar, Clock, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "reicon-react/icons/ArrowRight";
+
+import { UiIcon } from "@/components/ui/icon";
+import { toTagSlug } from "@/lib/tag-slug";
 
 interface BlogCardProps {
   slug: string;
@@ -38,16 +41,16 @@ export function BlogCard({
   return (
     <article
       data-index={index}
-      className={`flex h-full flex-col rounded-md border border-border bg-card ${
-        isListLayout && hasImage ? "md:flex-row" : ""
+      className={`group flex h-full flex-col gap-6 rounded-lg bg-card p-6 transition-colors hover:bg-accent/60 md:p-8 ${
+        isListLayout && hasImage ? "md:flex-row md:items-start" : ""
       }`}
     >
       {image ? (
         <div
-          className={`overflow-hidden border-border ${
+          className={`shrink-0 overflow-hidden rounded-md ${
             isListLayout
-              ? "aspect-video border-b md:aspect-square md:w-60 md:border-r md:border-b-0"
-              : "aspect-video border-b"
+              ? "aspect-video md:aspect-square md:w-48"
+              : "aspect-video"
           }`}
         >
           <Image
@@ -61,52 +64,44 @@ export function BlogCard({
         </div>
       ) : null}
 
-      <div className="flex flex-1 flex-col gap-3 p-4 md:p-5">
-        <div className="flex flex-wrap gap-2">
-          {tags.map((tag) => (
-            <Link
-              key={tag}
-              href={`/${lang}/tag/${encodeURIComponent(tag)}`}
-              className="border-b-2 border-b-primary text-xs no-underline transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              #{tag}
-            </Link>
-          ))}
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          <span>{displayDate}</span>
+          {readTime ? <span>{readTime}</span> : null}
         </div>
 
-        <h2 className="text-xl/tight font-semibold">
+        <h2 className="text-xl/snug font-semibold tracking-tight text-foreground">
           <Link
             href={`/${lang}/blog/${slug}`}
-            className="border-b-2 border-b-primary no-underline transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="no-underline transition-colors hover:text-primary focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {title}
           </Link>
         </h2>
 
-        <p className="line-clamp-3 text-sm text-muted-foreground">
+        <p className="line-clamp-3 text-sm/6 text-muted-foreground">
           {description}
         </p>
 
-        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <Calendar className="size-3.5" />
-            {displayDate}
-          </span>
-          {readTime && (
-            <span className="inline-flex items-center gap-1">
-              <Clock className="size-3.5" />
-              {readTime}
-            </span>
-          )}
-        </div>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-2">
+          <div className="flex flex-wrap gap-3">
+            {tags.map((tag) => (
+              <Link
+                key={tag}
+                href={`/${lang}/tag/${encodeURIComponent(toTagSlug(tag))}`}
+                className="text-sm text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                #{tag}
+              </Link>
+            ))}
+          </div>
 
-        <div>
           <Link
             href={`/${lang}/blog/${slug}`}
-            className="inline-flex items-center gap-1 border-b-2 border-b-primary text-sm font-medium no-underline transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="inline-flex items-center gap-1 text-sm font-medium text-primary no-underline transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
           >
             Read article
-            <ArrowRight className="size-3.5" />
+            <UiIcon icon={ArrowRight} />
           </Link>
         </div>
       </div>

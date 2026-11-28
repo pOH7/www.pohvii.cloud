@@ -10,16 +10,16 @@ const PatchDiff = dynamic(
   {
     ssr: false,
     loading: () => (
-      <p role="status" className="p-4 text-sm text-muted-foreground">
+      <output className="block p-4 text-sm text-muted-foreground">
         Loading diff…
-      </p>
+      </output>
     ),
   }
 );
 
 const diffStyle = {
-  "--diffs-font-family": "var(--font-markdown-mono), monospace",
-  "--diffs-header-font-family": "var(--font-markdown-mono), monospace",
+  "--diffs-font-family": "var(--font-mono)",
+  "--diffs-header-font-family": "var(--font-mono)",
   "--diffs-font-size": "13px",
   "--diffs-line-height": "1.6",
 } as CSSProperties;
@@ -40,9 +40,8 @@ export default function CodeDiff({ patch }: { patch: string }) {
   );
 
   return (
-    <div
+    <section
       data-mdx-diff
-      role="region"
       aria-label="Code changes"
       className="not-prose my-6 min-w-0 overflow-hidden rounded-lg border border-border"
       style={diffStyle}
@@ -53,6 +52,6 @@ export default function CodeDiff({ patch }: { patch: string }) {
           <code>{patch}</code>
         </pre>
       </noscript>
-    </div>
+    </section>
   );
 }

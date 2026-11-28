@@ -1,20 +1,21 @@
 "use client";
 
-import { Globe, Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { Globe } from "reicon-react/icons/Globe";
+import { Menu } from "reicon-react/icons/Menu";
+import { Xmark } from "reicon-react/icons/Xmark";
 
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuCheckboxItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
+  DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { UiIcon } from "@/components/ui/icon";
 
 import type { Dictionary } from "../app/[lang]/dictionaries";
 import { ThemeToggle } from "./theme-toggle";
@@ -27,8 +28,8 @@ const getNavigationItems = (lang: string) => [
 ];
 
 const languages = [
-  { code: "en", name: "English", flag: "🇺🇸" },
-  { code: "zh", name: "中文", flag: "🇨🇳" },
+  { code: "en", name: "English" },
+  { code: "zh", name: "中文" },
 ];
 
 function getLanguageSwitchPath(
@@ -55,6 +56,12 @@ function getLanguageSwitchPath(
   return `/${newLang}/`;
 }
 
+function normalizePath(path: string) {
+  return path.length > 1 ? path.replace(/\/+$/, "") : path;
+}
+
+type NavigationItem = ReturnType<typeof getNavigationItems>[number];
+
 interface HeaderProps {
   dictionary: Dictionary;
   lang: string;
@@ -62,8 +69,8 @@ interface HeaderProps {
 
 interface MobileNavigationMenuProps {
   dictionary: Dictionary;
-  navigationItems: ReturnType<typeof getNavigationItems>;
-  isActiveNav: (href: string) => boolean;
+  navigationItems: NavigationItem[];
+  isActiveNav: (item: NavigationItem) => boolean;
 }
 
 function MobileNavigationMenu({
@@ -76,26 +83,27 @@ function MobileNavigationMenu({
   return (
     <>
       <Button
-        variant="outline"
+        variant="ghost"
         size="icon"
         onClick={() => setIsSheetOpen((open) => !open)}
-        aria-label="Toggle menu"
+        aria-label={dictionary.Header.toggleMenu}
         aria-expanded={isSheetOpen}
+        className="text-foreground"
       >
-        {isSheetOpen ? <X className="size-4" /> : <Menu className="size-4" />}
-        <span className="sr-only">Toggle menu</span>
+        <UiIcon icon={isSheetOpen ? Xmark : Menu} />
+        <span className="sr-only">{dictionary.Header.toggleMenu}</span>
       </Button>
 
       {isSheetOpen && (
-        <div className="absolute inset-x-0 top-full z-50 border-b border-border bg-background p-4 lg:hidden">
-          <nav className="space-y-1">
+        <div className="absolute inset-x-0 top-full z-50 rounded-b-xl border-b border-border bg-background/95 p-6 backdrop-blur-md lg:hidden">
+          <nav className="flex flex-col gap-1">
             {navigationItems.map((item) => (
               <Link
                 key={item.key}
                 href={item.href}
                 onClick={() => setIsSheetOpen(false)}
-                className="block border-b-2 border-b-transparent py-2 text-base no-underline transition-colors hover:text-primary data-[active=true]:border-b-primary data-[active=true]:text-primary"
-                data-active={isActiveNav(item.href)}
+                className="rounded-sm px-3 py-3 text-base font-medium text-muted-foreground no-underline transition-colors hover:bg-accent hover:text-foreground data-[active=true]:text-primary"
+                data-active={isActiveNav(item)}
               >
                 {dictionary.Navigation[item.key]}
               </Link>
@@ -106,7 +114,7 @@ function MobileNavigationMenu({
 
       {isSheetOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/20 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/20 backdrop-blur-xs lg:hidden"
           onClick={() => setIsSheetOpen(false)}
           aria-hidden="true"
         />
@@ -125,8 +133,28 @@ export function Header({ dictionary, lang }: HeaderProps) {
       ? "en"
       : lang;
   const navigationItems = getNavigationItems(currentLang);
-  const isActiveNav = (href: string) =>
-    pathname === href || pathname === href.replace(/\/$/, "");
+  const isActiveNav = (item: NavigationItem) => {
+    const normalizedPathname = normalizePath(pathname);
+    const normalizedHref = normalizePath(item.href);
+
+    if (item.key === "home") {
+      return normalizedPathname === normalizedHref;
+    }
+
+    if (item.key === "blog") {
+      return (
+        normalizedPathname === normalizedHref ||
+        normalizedPathname.startsWith(`${normalizedHref}/`) ||
+        normalizedPathname === `/${currentLang}/tag` ||
+        normalizedPathname.startsWith(`/${currentLang}/tag/`)
+      );
+    }
+
+    return (
+      normalizedPathname === normalizedHref ||
+      normalizedPathname.startsWith(`${normalizedHref}/`)
+    );
+  };
 
   const handleLanguageChange = (newLang: string) => {
     if (newLang === currentLang) return;
@@ -137,59 +165,51 @@ export function Header({ dictionary, lang }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-7 z-50 w-full border-b [border-bottom-style:dotted] border-border bg-background/95 backdrop-blur-sm">
-      <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between gap-3">
-          <Link href={`/${currentLang}`} className="flex items-center gap-3">
-            <div className="size-9 overflow-hidden rounded-sm">
+    <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/80 backdrop-blur-md">
+      <div className="relative mx-auto w-full max-w-6xl px-6 md:px-8">
+        <div className="flex h-16 items-center justify-between gap-4">
+          <Link
+            href={`/${currentLang}`}
+            className="flex items-center gap-3 text-foreground no-underline transition-opacity hover:opacity-80"
+          >
+            <div className="size-8 overflow-hidden rounded-sm">
               <Image
                 src="/android-chrome-192x192.png"
-                alt="Site logo"
-                width={36}
-                height={36}
+                alt={dictionary.Header.name}
+                width={32}
+                height={32}
                 className="size-full object-contain"
                 priority
                 unoptimized
               />
             </div>
-            <div className="min-w-0">
-              <h1 className="truncate text-base/tight font-semibold tracking-tight">
-                {dictionary.Header.name}
-              </h1>
-              <p className="truncate text-xs/tight text-muted-foreground">
-                {dictionary.Header.tagline}
-              </p>
-            </div>
+            <span className="truncate text-base font-semibold tracking-tight">
+              {dictionary.Header.name}
+            </span>
           </Link>
 
-          <nav className="hidden items-center gap-5 lg:flex">
+          <nav className="hidden items-center gap-8 lg:flex">
             {navigationItems.map((item) => (
               <Link
                 key={item.key}
                 href={item.href}
-                className="border-b-2 border-b-transparent text-sm font-medium no-underline transition-colors hover:text-primary data-[active=true]:border-b-primary data-[active=true]:text-primary"
-                data-active={isActiveNav(item.href)}
+                className="text-sm font-medium text-muted-foreground no-underline transition-colors hover:text-foreground data-[active=true]:text-primary"
+                data-active={isActiveNav(item)}
               >
                 {dictionary.Navigation[item.key]}
               </Link>
             ))}
           </nav>
 
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="flex items-center gap-1">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="[&_svg]:text-current"
-                >
-                  <Globe className="size-4" />
+                <Button variant="ghost" size="icon" className="text-foreground">
+                  <UiIcon icon={Globe} />
                   <span className="sr-only">Select language</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Language</DropdownMenuLabel>
-                <DropdownMenuSeparator />
                 {languages.map((language) => (
                   <DropdownMenuCheckboxItem
                     key={language.code}
@@ -203,44 +223,14 @@ export function Header({ dictionary, lang }: HeaderProps) {
             </DropdownMenu>
 
             <ThemeToggle />
-          </div>
 
-          <div className="flex items-center gap-2 lg:hidden">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="[&_svg]:text-current"
-                >
-                  <Globe className="size-4" />
-                  <span className="sr-only">Select language</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-32">
-                <DropdownMenuLabel className="text-xs">
-                  Language
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {languages.map((language) => (
-                  <DropdownMenuCheckboxItem
-                    key={language.code}
-                    checked={currentLang === language.code}
-                    onClick={() => handleLanguageChange(language.code)}
-                    className="text-sm"
-                  >
-                    {language.name}
-                  </DropdownMenuCheckboxItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <ThemeToggle />
-            <MobileNavigationMenu
-              dictionary={dictionary}
-              navigationItems={navigationItems}
-              isActiveNav={isActiveNav}
-            />
+            <div className="lg:hidden">
+              <MobileNavigationMenu
+                dictionary={dictionary}
+                navigationItems={navigationItems}
+                isActiveNav={isActiveNav}
+              />
+            </div>
           </div>
         </div>
       </div>

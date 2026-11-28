@@ -1,11 +1,13 @@
 "use client";
 
-import { ArrowRight, Search, Rss } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { Search } from "reicon-react/icons/Search";
+import { SignalStream } from "reicon-react/icons/SignalStream";
 
 import { BlogCard } from "@/components/blog/blog-card";
 import { Button } from "@/components/ui/button";
+import { UiIcon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import {
   Pagination,
@@ -150,17 +152,17 @@ export function BlogIndexClient({
 
   const buildQueryWithTag = (tagName: string) => {
     const nextTagToken = `#${tagName}`;
-    const queryTokens = query.split(/\s+/).filter(Boolean);
+    const tokens = query.split(/\s+/).filter(Boolean);
 
-    if (queryTokens.length === 0) return nextTagToken;
+    if (tokens.length === 0) return nextTagToken;
 
     const hasTrailingWhitespace = /\s$/.test(query);
 
     if (hasTrailingWhitespace) {
-      return dedupeTagTokens([...queryTokens, nextTagToken]).join(" ");
+      return dedupeTagTokens([...tokens, nextTagToken]).join(" ");
     }
 
-    const nextTokens = [...queryTokens];
+    const nextTokens = [...tokens];
     const lastIndex = nextTokens.length - 1;
 
     if (nextTokens[lastIndex]?.startsWith("#")) {
@@ -183,6 +185,7 @@ export function BlogIndexClient({
     setQuery("");
     setIsSuggestionOpen(false);
   };
+
   const paginationWindow = Array.from(
     { length: Math.min(totalPages, 5) },
     (_, index) => {
@@ -194,38 +197,32 @@ export function BlogIndexClient({
   );
 
   return (
-    <section className="relative px-4 py-12 md:px-8">
+    <section className="px-6 py-20 md:px-8 md:py-28">
       <div
-        className="mx-auto w-full max-w-5xl"
+        className="mx-auto w-full max-w-5xl space-y-12"
         data-testid="blog-discovery-main"
       >
-        <div className="mb-8 border-b [border-bottom-style:dotted] pb-6">
-          <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-            <div className="space-y-2">
-              <p className="text-xs font-semibold tracking-[0.24em] text-primary uppercase">
-                Discover
-              </p>
-              <h1 className="text-3xl font-bold md:text-4xl">Blog</h1>
-              <p className="max-w-2xl text-sm text-muted-foreground md:text-base">
-                Search by title or type a tag with{" "}
-                <span className="font-medium">#</span>.
-              </p>
-            </div>
+        <div className="space-y-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h1 className="text-4xl/tight font-semibold tracking-tight md:text-5xl/tight">
+              Blog
+            </h1>
 
-            <Button asChild variant="outline" className="w-fit">
+            <Button asChild variant="secondary" size="sm">
               <Link href="/rss.xml">
-                <Rss className="size-4" />
+                <UiIcon icon={SignalStream} />
                 RSS Feed
-                <ArrowRight className="size-4" />
               </Link>
             </Button>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div className="relative">
               <label htmlFor="blog-index-search" className="relative block">
                 <span className="sr-only">Search posts</span>
-                <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground">
+                  <UiIcon icon={Search} />
+                </span>
                 <Input
                   id="blog-index-search"
                   type="search"
@@ -239,9 +236,9 @@ export function BlogIndexClient({
                     }, 120);
                   }}
                   onChange={(event) => updateQuery(event.target.value)}
-                  placeholder="Search titles or type #react"
+                  placeholder="Search articles or #tag"
                   aria-label="Search articles"
-                  className="pr-28 pl-10"
+                  className="pr-20 pl-12"
                 />
               </label>
 
@@ -252,7 +249,7 @@ export function BlogIndexClient({
                     event.preventDefault();
                     resetFilters();
                   }}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-medium text-muted-foreground hover:text-foreground"
+                  className="absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
                 >
                   Clear
                 </button>
@@ -260,15 +257,13 @@ export function BlogIndexClient({
 
               {showSuggestions ? (
                 <div
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
                   role="listbox"
                   aria-label="Search suggestions"
-                  className="absolute z-20 mt-2 w-full rounded-md border border-border bg-background p-2 shadow-sm"
+                  className="absolute z-20 mt-2 w-full rounded-md border border-border bg-popover p-2 shadow-sm"
                 >
                   {tagSuggestions.length > 0 ? (
                     <div className={postSuggestions.length > 0 ? "mb-2" : ""}>
-                      <p className="px-2 pb-1 text-[11px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
-                        Tags
-                      </p>
                       <div className="space-y-1">
                         {tagSuggestions.map((tag) => (
                           <button
@@ -279,14 +274,14 @@ export function BlogIndexClient({
                               event.preventDefault();
                               applyTagQuery(tag.name);
                             }}
-                            className="flex w-full items-center justify-between rounded-sm p-2 text-left text-sm hover:bg-accent"
+                            className="flex w-full cursor-pointer items-center justify-between rounded-sm px-3 py-2 text-left text-sm transition-colors hover:bg-accent"
                           >
-                            <span>{tag.name}</span>
+                            <span>#{tag.name}</span>
                             <span
                               aria-hidden="true"
-                              className="text-xs text-muted-foreground"
+                              className="text-sm text-muted-foreground tabular-nums"
                             >
-                              #{tag.count}
+                              {tag.count}
                             </span>
                           </button>
                         ))}
@@ -295,52 +290,39 @@ export function BlogIndexClient({
                   ) : null}
 
                   {postSuggestions.length > 0 ? (
-                    <div>
-                      <p className="px-2 pb-1 text-[11px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
-                        Posts
-                      </p>
-                      <div className="space-y-1">
-                        {postSuggestions.map((post) => (
-                          <Link
-                            key={post.slug}
-                            href={`/${lang}/blog/${post.slug}`}
-                            className="block rounded-sm p-2 text-sm hover:bg-accent"
-                          >
-                            {post.title}
-                          </Link>
-                        ))}
-                      </div>
+                    <div className="space-y-1">
+                      {postSuggestions.map((post) => (
+                        <Link
+                          key={post.slug}
+                          href={`/${lang}/blog/${post.slug}`}
+                          className="block rounded-sm px-3 py-2 text-sm text-foreground no-underline transition-colors hover:bg-accent"
+                        >
+                          {post.title}
+                        </Link>
+                      ))}
                     </div>
                   ) : null}
                 </div>
               ) : null}
             </div>
 
-            <div className="flex items-center justify-between gap-3 text-sm">
-              <p className="text-muted-foreground">
-                {hasActiveFilters
-                  ? `${filteredPosts.length} article${filteredPosts.length === 1 ? "" : "s"} shown`
-                  : `Showing ${visibleRangeStart}-${visibleRangeEnd} of ${posts.length} articles`}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {isTagMode ? "Tag search mode" : "Keyword search"}
-              </p>
-            </div>
+            <p className="text-sm text-muted-foreground tabular-nums">
+              {hasActiveFilters
+                ? `${filteredPosts.length} article${filteredPosts.length === 1 ? "" : "s"} shown`
+                : `Showing ${visibleRangeStart}-${visibleRangeEnd} of ${posts.length} articles`}
+            </p>
           </div>
         </div>
 
         {visiblePosts.length === 0 ? (
-          <div className="rounded-md border border-border bg-card p-8 text-center">
-            <p className="text-lg font-medium">
+          <div className="rounded-lg bg-card p-12 text-center">
+            <p className="text-lg font-semibold text-foreground">
               No articles match your filters.
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Try a different keyword or reset the tag filter.
             </p>
             <Button
               type="button"
-              variant="outline"
-              className="mt-5"
+              variant="secondary"
+              className="mt-6"
               onClick={resetFilters}
             >
               Reset filters
@@ -368,7 +350,7 @@ export function BlogIndexClient({
         )}
 
         {!hasActiveFilters && totalPages > 1 ? (
-          <div className="mt-10 flex justify-center">
+          <div className="pt-4">
             <Pagination>
               <PaginationContent>
                 <PaginationItem>

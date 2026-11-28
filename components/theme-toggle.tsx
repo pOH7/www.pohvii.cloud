@@ -1,9 +1,10 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import * as React from "react";
 import { flushSync } from "react-dom";
+import { Moon } from "reicon-react/icons/Moon";
+import { Sun } from "reicon-react/icons/Sun";
 
 import { Button } from "@/components/ui/button";
 
@@ -15,15 +16,14 @@ type DocumentWithViewTransition = Document & {
 };
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const buttonRef = React.useRef<HTMLButtonElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   const handleThemeToggle = async () => {
-    const newTheme = theme === "light" ? "dark" : "light";
+    const newTheme = resolvedTheme === "dark" ? "light" : "dark";
     const doc = document as DocumentWithViewTransition;
 
-    // Check if View Transitions API is supported or user prefers reduced motion
     if (
       !buttonRef.current ||
       !containerRef.current ||
@@ -46,11 +46,9 @@ export function ThemeToggle() {
     const bottom = window.innerHeight - top;
     const maxRadius = Math.hypot(Math.max(left, right), Math.max(top, bottom));
 
-    // Assign view-transition-name to the icon container
     containerRef.current.style.viewTransitionName = "theme-icon";
 
     const transition = doc.startViewTransition(() => {
-      // Disable CSS transitions during the snapshot to capture the final state
       containerRef.current?.classList.add("disable-transitions");
       flushSync(() => {
         setTheme(newTheme);
@@ -69,32 +67,29 @@ export function ThemeToggle() {
 
     await transition.ready;
 
-    // Animate the old and new icons with spinning effect
     const oldPseudo = "::view-transition-old(theme-icon)";
     const newPseudo = "::view-transition-new(theme-icon)";
 
-    // Old icon: spin out counter-clockwise
     root.animate(
       {
         transform: ["rotate(0deg)", "rotate(-90deg)"],
         opacity: ["1", "0"],
       },
       {
-        duration: 500,
+        duration: 400,
         easing: "cubic-bezier(0.65, 0, 0.35, 1)",
         pseudoElement: oldPseudo,
         fill: "forwards",
       }
     );
 
-    // New icon: spin in clockwise
     root.animate(
       {
         transform: ["rotate(90deg)", "rotate(0deg)"],
         opacity: ["0", "1"],
       },
       {
-        duration: 500,
+        duration: 400,
         easing: "cubic-bezier(0.65, 0, 0.35, 1)",
         pseudoElement: newPseudo,
         fill: "forwards",
@@ -110,67 +105,57 @@ export function ThemeToggle() {
       `circle(${maxRadius}px at ${x}px ${y}px)`,
     ];
     const animationOptions = {
-      duration: 500,
+      duration: 400,
       easing: "ease-in-out",
       fill: "both",
     } as const;
 
     if (newTheme === "light") {
       root.animate(
-        {
-          clipPath: clipKeyframes,
-        },
-        {
-          ...animationOptions,
-          pseudoElement: "::view-transition-new(root)",
-        }
+        { clipPath: clipKeyframes },
+        { ...animationOptions, pseudoElement: "::view-transition-new(root)" }
       );
       root.animate(
-        {
-          clipPath: fullyOpenClip,
-        },
-        {
-          ...animationOptions,
-          pseudoElement: "::view-transition-old(root)",
-        }
+        { clipPath: fullyOpenClip },
+        { ...animationOptions, pseudoElement: "::view-transition-old(root)" }
       );
       return;
     }
 
     root.animate(
-      {
-        clipPath: [...clipKeyframes].reverse(),
-      },
-      {
-        ...animationOptions,
-        pseudoElement: "::view-transition-old(root)",
-      }
+      { clipPath: [...clipKeyframes].reverse() },
+      { ...animationOptions, pseudoElement: "::view-transition-old(root)" }
     );
     root.animate(
-      {
-        clipPath: fullyOpenClip,
-      },
-      {
-        ...animationOptions,
-        pseudoElement: "::view-transition-new(root)",
-      }
+      { clipPath: fullyOpenClip },
+      { ...animationOptions, pseudoElement: "::view-transition-new(root)" }
     );
   };
 
   return (
     <Button
       ref={buttonRef}
-      variant="outline"
+      variant="ghost"
       size="icon"
       onClick={() => void handleThemeToggle()}
-      className="hover:text-foreground [&_svg]:text-current"
+      className="text-foreground"
     >
       <div
         ref={containerRef}
-        className="group relative flex items-center justify-center"
+        className="group relative flex size-6 items-center justify-center"
       >
-        <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 opacity-100 transition-all duration-500 group-[.disable-transitions]:duration-0! dark:-rotate-90 dark:opacity-0" />
-        <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-0 opacity-0 transition-all duration-500 group-[.disable-transitions]:duration-0! dark:-rotate-90 dark:opacity-100" />
+        <Sun
+          size={18}
+          strokeWidth={1.5}
+          aria-hidden="true"
+          className="rotate-0 opacity-100 transition-all duration-300 group-[.disable-transitions]:duration-0! dark:-rotate-90 dark:opacity-0"
+        />
+        <Moon
+          size={18}
+          strokeWidth={1.5}
+          aria-hidden="true"
+          className="absolute rotate-90 opacity-0 transition-all duration-300 group-[.disable-transitions]:duration-0! dark:rotate-0 dark:opacity-100"
+        />
       </div>
       <span className="sr-only">Toggle theme</span>
     </Button>

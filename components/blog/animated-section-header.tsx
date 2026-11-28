@@ -5,19 +5,17 @@ import type { ReactNode } from "react";
 interface AnimatedSectionHeaderProps {
   title: string;
   subtitle?: string | ReactNode;
-  delay?: number;
 }
 
 export function AnimatedSectionHeader({
   title,
   subtitle,
-  delay = 0, // kept for API compatibility
 }: AnimatedSectionHeaderProps) {
-  void delay;
-
   return (
-    <div className="mb-8 border-b [border-bottom-style:dotted] pb-4">
-      <h1 className="mb-2 text-3xl font-bold md:text-4xl">{title}</h1>
+    <div className="space-y-3">
+      <h1 className="text-3xl/tight font-semibold tracking-tight md:text-4xl/tight">
+        {title}
+      </h1>
       {subtitle && (
         <p className="text-sm text-muted-foreground md:text-base">{subtitle}</p>
       )}

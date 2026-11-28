@@ -1,10 +1,18 @@
 "use client";
 
-import { ZoomIn, ZoomOut, Maximize2, Maximize, Minimize } from "lucide-react";
 import mermaid from "mermaid";
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
+import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
+import { Check } from "reicon-react/icons/Check";
+import { Copy } from "reicon-react/icons/Copy";
+import { ExitFullscreen } from "reicon-react/icons/ExitFullscreen";
+import { Fullscreen } from "reicon-react/icons/Fullscreen";
+import { Maximize } from "reicon-react/icons/Maximize";
+import { SearchZoomIn } from "reicon-react/icons/SearchZoomIn";
+import { SearchZoomOut } from "reicon-react/icons/SearchZoomOut";
+
+import { UiIcon } from "@/components/ui/icon";
 
 type MermaidDiagramProps = {
   chart: string;
@@ -58,11 +66,9 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
   const isThemeChangeRef = useRef(false);
   const previousThemeRef = useRef<string | undefined>(undefined);
 
-  // Get current theme for mermaid diagram
   const { resolvedTheme } = useTheme();
   const mermaidTheme = resolvedTheme === "dark" ? "dark" : "default";
 
-  // Detect theme changes
   useEffect(() => {
     if (
       previousThemeRef.current !== undefined &&
@@ -74,7 +80,6 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
   }, [mermaidTheme]);
 
   useEffect(() => {
-    // Initialize mermaid with configuration
     mermaid.initialize({
       startOnLoad: false,
       theme: mermaidTheme,
@@ -89,10 +94,7 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
       }
 
       try {
-        // Generate unique ID for this diagram
-        const id = `mermaid-${Math.random().toString(36).substr(2, 9)}`;
-
-        // Render the diagram
+        const id = `mermaid-${Math.random().toString(36).slice(2, 11)}`;
         const { svg: renderedSvg } = await mermaid.render(id, chart);
         setSvg(renderedSvg);
         setError("");
@@ -118,7 +120,6 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
     } catch {
-      // Fallback for older browsers
       try {
         const ta = document.createElement("textarea");
         ta.value = chart;
@@ -137,12 +138,10 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
     }
   };
 
-  // Fullscreen functionality
   useEffect(() => {
     const handleFullscreenChange = () => {
       const nowFullscreen = !!document.fullscreenElement;
       setIsFullscreen(nowFullscreen);
-      // Note: The fit-to-view logic will be triggered by the isFullscreen dependency
     };
 
     document.addEventListener("fullscreenchange", handleFullscreenChange);
@@ -165,59 +164,52 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
     }
   };
 
-  // Calculate and apply fit-to-viewport scale
   const fitToViewport = useCallback(() => {
     if (!transformRef.current || !containerRef.current) return;
 
     const container = containerRef.current;
-    const wrapperDiv = container.querySelector("div.rounded-lg.border");
+    const wrapperDiv = container.querySelector<HTMLElement>(
+      "[data-mermaid-viewport]"
+    );
     if (!wrapperDiv) return;
 
-    // Batch all layout reads together to minimize reflows
-    const containerWidth = (wrapperDiv as HTMLElement).clientWidth;
-    let containerHeight = (wrapperDiv as HTMLElement).clientHeight;
+    const containerWidth = wrapperDiv.clientWidth;
+    let containerHeight = wrapperDiv.clientHeight;
 
     if (containerHeight < 100) {
       containerHeight = document.fullscreenElement ? window.innerHeight : 500;
     }
 
-    // Use stored original SVG dimensions
     if (originalSvgSizeRef.current) {
       const { width: svgWidth, height: svgHeight } = originalSvgSizeRef.current;
 
       if (svgWidth && svgHeight && containerWidth && containerHeight) {
-        // Calculate scale to fit (use full container)
         const scaleX = containerWidth / svgWidth;
         const scaleY = containerHeight / svgHeight;
         const fitScale = Math.min(scaleX, scaleY);
-
-        // Ensure minimum 80% fill
         const finalScale = Math.max(fitScale, 0.8);
 
-        // Apply the calculated scale and center (writes happen after all reads)
         transformRef.current.centerView(finalScale);
       }
     }
   }, []);
 
-  // Store original SVG dimensions when SVG first loads
   useEffect(() => {
     if (svg && containerRef.current && transformRef.current) {
-      // Skip reset and auto-fit if this is a theme change
       if (isThemeChangeRef.current) {
         isThemeChangeRef.current = false;
         return;
       }
 
-      // Reset initialization flag for new SVG
       hasInitializedRef.current = false;
 
-      // Use requestAnimationFrame to avoid forced reflow
       const timeoutId = setTimeout(() => {
         requestAnimationFrame(() => {
           const container = containerRef.current;
           if (container && !hasInitializedRef.current && transformRef.current) {
-            const wrapperDiv = container.querySelector("div.rounded-lg.border");
+            const wrapperDiv = container.querySelector(
+              "[data-mermaid-viewport]"
+            );
             const svgElement = wrapperDiv?.querySelector('svg[id^="mermaid-"]');
             if (svgElement) {
               originalSvgSizeRef.current = getSvgLayoutSize(
@@ -225,7 +217,6 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
               );
               hasInitializedRef.current = true;
 
-              // Initial fit to viewport
               requestAnimationFrame(() => {
                 fitToViewport();
               });
@@ -238,7 +229,6 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
     }
   }, [svg, fitToViewport]);
 
-  // Re-fit when fullscreen changes (skip first render)
   useEffect(() => {
     if (isFirstRenderRef.current) {
       isFirstRenderRef.current = false;
@@ -246,7 +236,6 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
     }
 
     if (hasInitializedRef.current && transformRef.current) {
-      // Use requestAnimationFrame to avoid forced reflow
       const timeoutId = setTimeout(() => {
         requestAnimationFrame(() => {
           fitToViewport();
@@ -259,23 +248,21 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
 
   if (error) {
     return (
-      <div className="group relative">
-        <div className="rounded-lg border border-destructive bg-destructive/10 p-4">
-          <p className="mb-2 text-sm font-medium text-destructive">
-            Mermaid Diagram Error
-          </p>
-          <pre className="overflow-auto text-xs text-muted-foreground">
-            {error}
+      <div className="my-6 rounded-lg border border-destructive/40 bg-destructive/10 p-6">
+        <p className="mb-2 text-sm font-semibold text-destructive">
+          Mermaid Diagram Error
+        </p>
+        <pre className="overflow-auto text-xs text-muted-foreground">
+          {error}
+        </pre>
+        <details className="mt-4">
+          <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">
+            View source
+          </summary>
+          <pre className="mt-2 max-h-[200px] overflow-auto rounded-sm bg-muted p-3 text-xs">
+            {chart}
           </pre>
-          <details className="mt-3">
-            <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">
-              View source
-            </summary>
-            <pre className="mt-2 max-h-[200px] overflow-auto rounded-sm bg-muted p-2 text-xs">
-              {chart}
-            </pre>
-          </details>
-        </div>
+        </details>
       </div>
     );
   }
@@ -300,38 +287,35 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
         }}
       >
         {({ zoomIn, zoomOut, resetTransform, centerView }) => {
-          // Store transform functions in ref
           transformRef.current = { resetTransform, centerView };
 
           return (
             <>
-              {/* Control buttons */}
-              <div className="absolute top-2 right-2 z-20 flex items-center gap-2">
-                {/* Zoom controls */}
-                <div className="flex items-center gap-1 rounded-md border border-border bg-background/80 shadow-sm backdrop-blur-sm">
+              <div className="absolute top-3 right-3 z-20 flex items-center gap-2 opacity-100 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+                <div className="flex items-center rounded-sm border border-border bg-popover/90 p-1 backdrop-blur-sm">
                   <button
                     type="button"
                     onClick={() => zoomIn()}
                     aria-label="Zoom in"
-                    className="rounded-l-md p-2 text-foreground transition-colors hover:bg-muted"
+                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-sm text-foreground transition-colors hover:bg-accent"
                   >
-                    <ZoomIn className="size-4" />
+                    <UiIcon icon={SearchZoomIn} />
                   </button>
                   <button
                     type="button"
                     onClick={() => zoomOut()}
                     aria-label="Zoom out"
-                    className="p-2 text-foreground transition-colors hover:bg-muted"
+                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-sm text-foreground transition-colors hover:bg-accent"
                   >
-                    <ZoomOut className="size-4" />
+                    <UiIcon icon={SearchZoomOut} />
                   </button>
                   <button
                     type="button"
                     onClick={fitToViewport}
                     aria-label="Fit to viewport"
-                    className="p-2 text-foreground transition-colors hover:bg-muted"
+                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-sm text-foreground transition-colors hover:bg-accent"
                   >
-                    <Maximize2 className="size-4" />
+                    <UiIcon icon={Maximize} />
                   </button>
                   <button
                     type="button"
@@ -339,35 +323,26 @@ export default function MermaidDiagram({ chart }: MermaidDiagramProps) {
                     aria-label={
                       isFullscreen ? "Exit fullscreen" : "Enter fullscreen"
                     }
-                    className="rounded-r-md p-2 text-foreground transition-colors hover:bg-muted"
+                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-sm text-foreground transition-colors hover:bg-accent"
                   >
-                    {isFullscreen ? (
-                      <Minimize className="size-4" />
-                    ) : (
-                      <Maximize className="size-4" />
-                    )}
+                    <UiIcon icon={isFullscreen ? ExitFullscreen : Fullscreen} />
                   </button>
                 </div>
 
-                {/* Copy button */}
                 <button
                   type="button"
                   onClick={() => void onCopy()}
                   aria-label="Copy diagram source"
-                  className="flex h-9 items-center rounded-md border border-border bg-background/80 px-2 py-1 text-xs text-foreground opacity-100 shadow-sm backdrop-blur-sm transition-opacity hover:bg-muted sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
+                  className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-sm border border-border bg-popover/90 px-3 text-xs font-medium text-foreground backdrop-blur-sm transition-colors hover:bg-accent"
                 >
-                  {copied ? "Copied" : "Copy"}
+                  <UiIcon icon={copied ? Check : Copy} />
+                  <span>{copied ? "Copied" : "Copy"}</span>
                 </button>
               </div>
 
-              {/* Mermaid badge */}
-              <span className="pointer-events-none absolute top-2 left-2 z-20 rounded-md border border-border bg-background/80 px-2 py-0.5 text-[10px] tracking-wider text-muted-foreground uppercase opacity-100 backdrop-blur-sm transition-opacity select-none sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
-                mermaid
-              </span>
-
-              {/* Diagram container with pan/zoom */}
               <div
-                className={`w-full overflow-hidden rounded-lg border border-border bg-background ${isFullscreen ? "h-screen w-screen" : "h-[500px]"}`}
+                data-mermaid-viewport
+                className={`w-full overflow-hidden rounded-lg border border-border bg-card ${isFullscreen ? "h-screen w-screen rounded-none border-0" : "h-[500px]"}`}
               >
                 <TransformComponent
                   wrapperClass="w-full h-full"

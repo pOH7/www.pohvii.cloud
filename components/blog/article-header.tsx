@@ -1,17 +1,13 @@
 "use client";
 
-import {
-  Calendar,
-  Clock,
-  User,
-  MessageCircle,
-  Folder,
-  Play,
-} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { ChatRound } from "reicon-react/icons/ChatRound";
+import { Play } from "reicon-react/icons/Play";
 
 import { Button } from "@/components/ui/button";
+import { UiIcon } from "@/components/ui/icon";
+import { toTagSlug } from "@/lib/tag-slug";
 
 import { MemoizedCopyMarkdownButton } from "./copy-markdown-button";
 
@@ -50,69 +46,50 @@ export function ArticleHeader({
 
   return (
     <>
-      <header className="mb-6 border-b [border-bottom-style:dotted] pb-6">
-        <div className="mb-4 flex items-center gap-2 text-xs text-muted-foreground">
-          <Folder className="size-3.5 text-primary" />
+      <header className="space-y-6 pb-8">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
           <span>{category}</span>
+          <span>{date}</span>
+          {lastModified ? <span>{`Updated ${lastModified}`}</span> : null}
+          <span>{readTime}</span>
+          <span>{author}</span>
         </div>
 
-        <div className="mb-4 flex flex-wrap gap-2">
-          {tags.map((tag) => (
-            <Link
-              key={tag}
-              href={`/${lang}/tag/${encodeURIComponent(tag)}`}
-              className="border-b-2 border-b-primary text-xs no-underline transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              #{tag}
-            </Link>
-          ))}
-        </div>
+        <h1 className="max-w-4xl text-3xl/tight font-semibold tracking-tight md:text-4xl/tight">
+          {title}
+        </h1>
 
-        <h1 className="mb-4 text-3xl/tight font-bold md:text-4xl">{title}</h1>
-
-        <p className="mb-5 text-base/relaxed text-muted-foreground md:text-lg">
+        <p className="max-w-3xl text-base/7 text-muted-foreground md:text-lg/8">
           {description}
         </p>
 
-        <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-1 text-xs text-muted-foreground md:text-sm">
-          <span className="inline-flex items-center gap-1.5">
-            <Calendar className="size-3.5" />
-            {date}
-          </span>
-          {lastModified && (
-            <span className="inline-flex items-center gap-1.5">
-              <Calendar className="size-3.5" />
-              {`Updated ${lastModified}`}
-            </span>
-          )}
-          <span className="inline-flex items-center gap-1.5">
-            <Clock className="size-3.5" />
-            {readTime}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <User className="size-3.5" />
-            {author}
-          </span>
-        </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+          <div className="flex flex-wrap gap-2">
+            {tags.map((tag) => (
+              <Link
+                key={tag}
+                href={`/${lang}/tag/${encodeURIComponent(toTagSlug(tag))}`}
+                className="rounded-sm bg-card px-3 py-1 text-sm text-muted-foreground no-underline transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                #{tag}
+              </Link>
+            ))}
+          </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <Button
-            variant="outline"
-            size="sm"
-            className="inline-flex cursor-pointer items-center gap-2"
-            onClick={onScrollToComments}
-          >
-            <MessageCircle className="size-4" />
-            Comments
-          </Button>
-          <MemoizedCopyMarkdownButton
-            {...(onCopyMarkdown ? { onCopy: onCopyMarkdown } : {})}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="secondary" size="sm" onClick={onScrollToComments}>
+              <UiIcon icon={ChatRound} />
+              Comments
+            </Button>
+            <MemoizedCopyMarkdownButton
+              {...(onCopyMarkdown ? { onCopy: onCopyMarkdown } : {})}
+            />
+          </div>
         </div>
       </header>
 
       {hasMedia && (
-        <div className="group relative mb-8 aspect-video overflow-hidden rounded-md border border-border">
+        <div className="group relative mb-12 aspect-video overflow-hidden rounded-lg border border-border">
           {video ? (
             <div className="relative size-full">
               <video
@@ -127,7 +104,9 @@ export function ArticleHeader({
                 Your browser does not support the video tag.
               </video>
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/15 opacity-0 transition-opacity group-hover:opacity-100">
-                <Play className="size-14 text-white" />
+                <span className="inline-flex size-12 items-center justify-center rounded-full bg-background/80 text-foreground backdrop-blur-sm">
+                  <UiIcon icon={Play} />
+                </span>
               </div>
             </div>
           ) : image ? (
@@ -143,8 +122,6 @@ export function ArticleHeader({
           ) : null}
         </div>
       )}
-
-      <div className="mb-8 border-t [border-top-style:dotted]" />
     </>
   );
 }

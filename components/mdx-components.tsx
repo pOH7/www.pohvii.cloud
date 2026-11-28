@@ -23,7 +23,7 @@ export const mdxComponents = {
         target={target}
         rel={rel}
         aria-label={props["aria-label"] ?? "Link"}
-        className={`underline decoration-dotted hover:decoration-solid ${props.className ?? ""}`}
+        className={props.className}
       />
     );
   },

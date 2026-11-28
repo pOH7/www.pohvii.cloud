@@ -2,16 +2,6 @@
 
 /* oxlint-disable nextjs/no-img-element */
 
-import {
-  ChevronLeft,
-  ChevronRight,
-  Expand,
-  Maximize2,
-  Move,
-  Shrink,
-  ZoomIn,
-  ZoomOut,
-} from "lucide-react";
 import type * as PDFJSType from "pdfjs-dist";
 import type { PDFDocumentProxy } from "pdfjs-dist/types/src/display/api";
 import React, {
@@ -22,11 +12,20 @@ import React, {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import type { ReactZoomPanPinchContentRef } from "react-zoom-pan-pinch";
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
+import { ChevronLeft } from "reicon-react/icons/ChevronLeft";
+import { ChevronRight } from "reicon-react/icons/ChevronRight";
+import { ExitFullscreen } from "reicon-react/icons/ExitFullscreen";
+import { Fullscreen } from "reicon-react/icons/Fullscreen";
+import { Maximize } from "reicon-react/icons/Maximize";
+import { SearchZoomIn } from "reicon-react/icons/SearchZoomIn";
+import { SearchZoomOut } from "reicon-react/icons/SearchZoomOut";
 
 import { Button } from "@/components/ui/button";
+import { UiIcon } from "@/components/ui/icon";
 import { acquireScrollLock } from "@/lib/scroll-lock";
 
 type PDFModule = typeof PDFJSType;
@@ -138,7 +137,11 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<ViewerError | null>(null);
   const [pdfLibReady, setPdfLibReady] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
+  const isMounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isMobileFullscreen, setIsMobileFullscreen] = useState(false);
   const transformRef = useRef<ReactZoomPanPinchContentRef | null>(null);
@@ -189,10 +192,6 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
     },
     [handleFitToScreen]
   );
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
 
   useEffect(() => {
     if (!isMounted) return;
@@ -255,18 +254,21 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
     }
   }, [src, pdfLibReady]);
 
-  const renderPage = useCallback(
-    async (pageNumber: number) => {
-      if (!pdfDoc || pageImages[pageNumber] || !pdfjsLib) return;
+  useEffect(() => {
+    if (!pdfDoc || !pageNum || pageImages[pageNum] || !pdfjsLib) return;
 
+    const controller = new AbortController();
+    const isAborted = () => controller.signal.aborted;
+
+    const renderCurrentPage = async () => {
       try {
-        const page = await pdfDoc.getPage(pageNumber);
+        const page = await pdfDoc.getPage(pageNum);
         const viewport = page.getViewport({ scale: 2 });
 
         const canvas = document.createElement("canvas");
         const context = canvas.getContext("2d");
 
-        if (!context) return;
+        if (!context || isAborted()) return;
 
         canvas.height = viewport.height;
         canvas.width = viewport.width;
@@ -277,21 +279,22 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
           viewport,
         }).promise;
 
+        if (isAborted()) return;
+
         const imageUrl = canvas.toDataURL();
 
-        setPageImages((prev) => ({ ...prev, [pageNumber]: imageUrl }));
+        setPageImages((prev) => ({ ...prev, [pageNum]: imageUrl }));
       } catch (err) {
         console.error("Error rendering page:", err);
       }
-    },
-    [pdfDoc, pageImages]
-  );
+    };
 
-  useEffect(() => {
-    if (pdfDoc && pageNum) {
-      void renderPage(pageNum);
-    }
-  }, [pdfDoc, pageNum, renderPage]);
+    void renderCurrentPage();
+
+    return () => {
+      controller.abort();
+    };
+  }, [pdfDoc, pageNum, pageImages]);
 
   useEffect(() => {
     if (transformRef.current && pageImages[pageNum]) {
@@ -542,8 +545,10 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
   return (
     <div
       ref={containerRef}
-      className={`flex flex-col ${className} ${
-        isAnyFullscreen ? "fixed inset-0 z-50 bg-background" : ""
+      className={`flex flex-col overflow-hidden rounded-lg border border-border ${className} ${
+        isAnyFullscreen
+          ? "fixed inset-0 z-50 rounded-none border-0 bg-background"
+          : ""
       }`}
       style={containerStyles}
     >
@@ -551,76 +556,70 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
         <div className="flex items-center gap-2">
           <Button
             aria-label={messages.controls.previousPage}
-            className="cursor-pointer"
             disabled={pageNum <= 1}
             size="sm"
             title={messages.controls.previousPage}
-            variant="outline"
+            variant="ghost"
             onClick={goToPrevPage}
           >
-            <ChevronLeft className="size-4" />
+            <UiIcon icon={ChevronLeft} />
           </Button>
-          <span
+          <output
             aria-label={messages.controls.pageIndicator({
               current: pageNum,
               total: pdfDoc.numPages,
             })}
-            className="text-center text-sm font-medium"
-            role="status"
+            className="text-center text-sm font-medium tabular-nums"
           >
             {pageNum} / {pdfDoc.numPages}
-          </span>
+          </output>
           <Button
             aria-label={messages.controls.nextPage}
-            className="cursor-pointer"
             disabled={pageNum >= pdfDoc.numPages}
             size="sm"
             title={messages.controls.nextPage}
-            variant="outline"
+            variant="ghost"
             onClick={goToNextPage}
           >
-            <ChevronRight className="size-4" />
+            <UiIcon icon={ChevronRight} />
           </Button>
         </div>
 
         <div className="flex items-center gap-1">
           <Button
             aria-label={messages.controls.zoomOut}
-            className="cursor-pointer"
             size="sm"
             title={messages.controls.zoomOut}
-            variant="outline"
+            variant="ghost"
             onClick={() => {
               if (transformRef.current?.zoomOut) {
                 transformRef.current.zoomOut();
               }
             }}
           >
-            <ZoomOut className="size-4" />
+            <UiIcon icon={SearchZoomOut} />
           </Button>
           <Button
             aria-label={messages.controls.zoomIn}
-            className="cursor-pointer"
             size="sm"
             title={messages.controls.zoomIn}
-            variant="outline"
+            variant="ghost"
             onClick={() => {
               if (transformRef.current?.zoomIn) {
                 transformRef.current.zoomIn();
               }
             }}
           >
-            <ZoomIn className="size-4" />
+            <UiIcon icon={SearchZoomIn} />
           </Button>
           <Button
             aria-label={messages.controls.fitToScreen}
-            className="cursor-pointer"
             size="sm"
             title={messages.controls.fitToScreen}
-            variant="outline"
+            variant="ghost"
             onClick={handleFitToScreen}
           >
-            <Maximize2 className="size-4" />
+            <UiIcon icon={Maximize} />
           </Button>
           <Button
             aria-label={
@@ -628,21 +627,16 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
                 ? messages.controls.exitFullscreen
                 : messages.controls.enterFullscreen
             }
-            className="cursor-pointer"
             size="sm"
             title={
               isAnyFullscreen
                 ? messages.controls.exitFullscreen
                 : messages.controls.enterFullscreen
             }
-            variant="outline"
+            variant="ghost"
             onClick={() => void toggleFullscreen()}
           >
-            {isAnyFullscreen ? (
-              <Shrink className="size-4" />
-            ) : (
-              <Expand className="size-4" />
-            )}
+            <UiIcon icon={isAnyFullscreen ? ExitFullscreen : Fullscreen} />
           </Button>
         </div>
       </div>
@@ -704,7 +698,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
                       title: documentLabel,
                       page: pageNum,
                     })}
-                    className="shadow-lg select-none"
+                    className="select-none"
                     draggable={false}
                     src={pageImages[pageNum]}
                     style={{
@@ -718,13 +712,6 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
             );
           }}
         </TransformWrapper>
-      </div>
-
-      <div className="border-t border-border bg-card px-3 py-2">
-        <p className="text-center text-xs text-muted-foreground">
-          <Move className="mr-1 inline size-3" />
-          {messages.controls.helpText}
-        </p>
       </div>
     </div>
   );

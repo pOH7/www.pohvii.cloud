@@ -308,6 +308,11 @@ test("Blog index paginates the unfiltered post list", async ({ page }) => {
       name: "Go to next page",
     })
   ).toHaveAttribute("href", "/en/blog/page/2");
+
+  await page.goto("/en/blog/page/2/");
+  await expect(
+    page.locator("header nav").getByRole("link", { name: "Blog" })
+  ).toHaveAttribute("data-active", "true");
 });
 
 test("Blog search narrows the visible article list", async ({ page }) => {

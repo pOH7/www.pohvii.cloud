@@ -9,29 +9,35 @@ type TagProps = {
 
 const Tag: React.FC<TagProps> = ({ children, href, count, className = "" }) => {
   const tagContent = (
-    <div className={`inline-flex items-center gap-1 ${className}`}>
-      <span className="text-muted-foreground">#</span>
-      <span className="text-foreground">{children}</span>
-      {count && (
-        <span className="rounded-sm bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
+    <span className={`inline-flex items-center gap-2 ${className}`}>
+      <span>
+        <span className="text-muted-foreground">#</span>
+        <span className="font-medium text-foreground">{children}</span>
+      </span>
+      {count ? (
+        <span className="text-sm text-muted-foreground tabular-nums">
           {count}
         </span>
-      )}
-    </div>
+      ) : null}
+    </span>
   );
 
   if (href) {
     return (
       <Link
         href={href}
-        className="mr-3 mb-2 inline-block cursor-pointer border-b-2 border-b-primary no-underline transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="inline-flex cursor-pointer items-center rounded-sm bg-card px-4 py-2 text-sm no-underline transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         {tagContent}
       </Link>
     );
   }
 
-  return <div className="mr-3 mb-2 inline-block">{tagContent}</div>;
+  return (
+    <div className="inline-flex items-center rounded-sm bg-card px-4 py-2 text-sm">
+      {tagContent}
+    </div>
+  );
 };
 
 export default Tag;

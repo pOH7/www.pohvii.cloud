@@ -1,7 +1,9 @@
 "use client";
 
-import { Check, Code2, Copy } from "lucide-react";
 import React from "react";
+import { Check } from "reicon-react/icons/Check";
+import { Code } from "reicon-react/icons/Code";
+import { Copy } from "reicon-react/icons/Copy";
 import type { SimpleIcon } from "simple-icons";
 import {
   siC,
@@ -34,6 +36,8 @@ import {
   siYaml,
   siZsh,
 } from "simple-icons";
+
+import { UiIcon } from "@/components/ui/icon";
 
 import MermaidDiagram from "./MermaidDiagram";
 
@@ -108,7 +112,7 @@ const LANGUAGE_ICONS: Partial<Record<string, SimpleIcon>> = {
 function LanguageIcon({ language }: { language: string }) {
   const icon = LANGUAGE_ICONS[language];
   if (!icon) {
-    return <Code2 className="size-3.5 shrink-0" aria-hidden="true" />;
+    return <UiIcon icon={Code} />;
   }
 
   const hex = icon.hex.toLowerCase();
@@ -116,14 +120,19 @@ function LanguageIcon({ language }: { language: string }) {
     hex === "000000" || hex === "ffffff" ? "currentColor" : `#${icon.hex}`;
 
   return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-3.5 shrink-0"
+    <span
       aria-hidden="true"
-      focusable="false"
+      className="inline-flex size-6 shrink-0 items-center justify-center"
     >
-      <path d={icon.path} fill={fill} />
-    </svg>
+      <svg
+        viewBox="0 0 24 24"
+        className="size-4 shrink-0"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d={icon.path} fill={fill} />
+      </svg>
+    </span>
   );
 }
 
@@ -154,13 +163,9 @@ function CopyCodeButton({ onCopy }: CopyCodeButtonProps) {
       type="button"
       onClick={() => void handleCopy()}
       aria-label="Copy code"
-      className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-muted"
+      className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-sm px-2 text-xs font-medium text-muted-foreground opacity-100 transition-all hover:bg-accent hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
     >
-      {copied ? (
-        <Check className="size-3.5" aria-hidden="true" />
-      ) : (
-        <Copy className="size-3.5" aria-hidden="true" />
-      )}
+      <UiIcon icon={copied ? Check : Copy} />
       <span>{copied ? "Copied" : "Copy"}</span>
     </button>
   );
@@ -169,8 +174,6 @@ function CopyCodeButton({ onCopy }: CopyCodeButtonProps) {
 export default function CodeBlock(props: PreProps) {
   const { children, className = "", ...rest } = props;
 
-  // Attempt to extract raw text content from the nested code element
-  // MDX typically renders code blocks as: <pre><code class="language-xxx">...</code></pre>
   let codeText = "";
   let language: string | undefined;
 
@@ -186,8 +189,6 @@ export default function CodeBlock(props: PreProps) {
       language = match?.[1];
     }
 
-    // Recursively extract visible text content. Handle rehype-pretty-code
-    // which wraps lines in <span class="line">...</span>.
     const getText = (node: React.ReactNode): string => {
       if (typeof node === "string") return node;
       if (Array.isArray(node)) return node.map(getText).join("");
@@ -216,7 +217,6 @@ export default function CodeBlock(props: PreProps) {
       if (lines.length > 0) {
         const collected: string[] = [];
         lines.forEach((ln) => {
-          // use textContent (line numbers are in ::before so not included)
           collected.push((ln.textContent || "").replace(/\u00A0/g, " "));
         });
         text = collected.join("\n").replace(/\s+$/g, "");
@@ -234,7 +234,6 @@ export default function CodeBlock(props: PreProps) {
       }
       return true;
     } catch {
-      // Fallback for older browsers or denied permissions
       try {
         const ta = document.createElement("textarea");
         ta.value = text;
@@ -252,7 +251,6 @@ export default function CodeBlock(props: PreProps) {
     }
   }, [codeText]);
 
-  // Check if this is a Mermaid diagram
   if (language === "mermaid") {
     return <MermaidDiagram chart={codeText} />;
   }
@@ -262,10 +260,10 @@ export default function CodeBlock(props: PreProps) {
   return (
     <div
       data-mdx-code-block
-      className="group overflow-hidden rounded-lg border border-border bg-muted"
+      className="group my-6 overflow-hidden rounded-lg border border-border bg-(--md-pre-bg)"
     >
-      <div className="flex items-center justify-between border-b border-border bg-background/80 px-3 py-2">
-        <span className="inline-flex items-center gap-1.5 text-[11px] tracking-wider text-muted-foreground uppercase">
+      <div className="flex items-center justify-between border-b border-border/60 px-4 py-2">
+        <span className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground">
           <LanguageIcon language={languageLabel} />
           {languageLabel}
         </span>

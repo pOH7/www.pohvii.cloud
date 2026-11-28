@@ -1,9 +1,11 @@
-import { ArrowRight, Globe, Mail } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight } from "reicon-react/icons/ArrowRight";
+import { Envelope } from "reicon-react/icons/Envelope";
 
 import { GitHubIcon, LinkedInIcon, XIcon } from "@/components/social-icons";
 import { Button } from "@/components/ui/button";
+import { UiIcon } from "@/components/ui/icon";
 import { supportedLangs, type SupportedLang } from "@/lib/i18n";
 import { buildLanguageAlternates } from "@/lib/seo";
 
@@ -23,7 +25,6 @@ type ContactChannel = {
 type ContactCopy = {
   title: string;
   description: string;
-  eyebrow: string;
   heading: string;
   intro: string;
   responseTitle: string;
@@ -38,7 +39,6 @@ const copy: Record<SupportedLang, ContactCopy> = {
     title: "Contact",
     description:
       "Reach out to Léon Zhang for article feedback, collaboration ideas, or project questions.",
-    eyebrow: "Contact",
     heading: "Start a conversation.",
     intro:
       "The fastest way to reach me is email. I also keep public profiles on GitHub, X, and LinkedIn for lightweight updates and follow-up conversations.",
@@ -61,7 +61,6 @@ const copy: Record<SupportedLang, ContactCopy> = {
     title: "联系",
     description:
       "如果你想就文章反馈、合作想法或项目问题联系 Léon Zhang，可以从这里开始。",
-    eyebrow: "联系",
     heading: "欢迎直接交流。",
     intro:
       "最快的方式是发邮件。我也在 GitHub、X 和 LinkedIn 上保留了公开资料，方便轻量沟通和后续联系。",
@@ -87,76 +86,71 @@ export default async function ContactPage(props: PageProps<"/[lang]/contact">) {
   const page = copy[lang as SupportedLang];
 
   function renderChannelIcon(icon: ContactChannel["icon"]) {
-    if (icon === "mail") return <Mail className="size-4 text-primary" />;
-    if (icon === "github")
-      return <GitHubIcon className="size-4 text-primary" />;
-    if (icon === "x") return <XIcon className="size-4 text-primary" />;
-    return <LinkedInIcon className="size-4 text-primary" />;
+    if (icon === "mail") {
+      return <UiIcon icon={Envelope} className="text-foreground" />;
+    }
+
+    const BrandIcon =
+      icon === "github" ? GitHubIcon : icon === "x" ? XIcon : LinkedInIcon;
+
+    return (
+      <span
+        aria-hidden="true"
+        className="inline-flex size-6 shrink-0 items-center justify-center text-foreground"
+      >
+        <BrandIcon className="size-[18px]" />
+      </span>
+    );
   }
 
   return (
-    <section className="mx-auto w-full max-w-5xl px-4 py-12 md:px-8">
-      <div className="mb-10 space-y-4 border-b [border-bottom-style:dotted] pb-6">
-        <p className="text-xs font-semibold tracking-[0.24em] text-primary uppercase">
-          {page.eyebrow}
-        </p>
-        <h1 className="max-w-3xl text-4xl font-bold tracking-tight md:text-5xl">
+    <section className="mx-auto w-full max-w-5xl space-y-20 px-6 py-20 md:px-8 md:py-28">
+      <div className="max-w-3xl space-y-6">
+        <h1 className="text-4xl/tight font-semibold tracking-tight md:text-5xl/tight">
           {page.title}
         </h1>
-        <p className="max-w-3xl text-base text-muted-foreground md:text-lg">
-          {page.heading}
-        </p>
-        <p className="max-w-3xl text-base text-muted-foreground md:text-lg">
-          {page.intro}
-        </p>
+        <p className="text-lg/8 font-medium text-foreground">{page.heading}</p>
+        <p className="text-base/7 text-muted-foreground">{page.intro}</p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-        <article className="rounded-md border border-border bg-card p-6">
-          <div className="mb-4 flex items-center gap-2">
-            <Mail className="size-5 text-primary" />
-            <h2 className="text-xl font-semibold">{page.responseTitle}</h2>
-          </div>
-          <ul className="space-y-3 text-sm/6">
+      <div className="grid gap-16 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-start">
+        <article className="space-y-6">
+          <h2 className="text-lg font-semibold">{page.responseTitle}</h2>
+          <ul className="space-y-4 text-sm/6 text-muted-foreground">
             {page.responseItems.map((item) => (
-              <li key={item} className="text-muted-foreground">
-                {item}
-              </li>
+              <li key={item}>{item}</li>
             ))}
           </ul>
 
-          <Button asChild className="mt-6 w-full">
+          <Button asChild className="mt-4">
             <Link href={links.email}>
               {page.cta}
-              <ArrowRight className="size-4" />
+              <UiIcon icon={ArrowRight} />
             </Link>
           </Button>
         </article>
 
-        <article className="rounded-md border border-border bg-card p-6">
-          <div className="mb-4 flex items-center gap-2">
-            <Globe className="size-5 text-primary" />
-            <h2 className="text-xl font-semibold">{page.channelsTitle}</h2>
-          </div>
+        <article className="space-y-6">
+          <h2 className="text-lg font-semibold">{page.channelsTitle}</h2>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            {page.channelsItems.map((item) => {
-              return (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className="rounded-md border border-border p-4 transition-colors hover:border-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  <div className="mb-2 flex items-center gap-2">
-                    {renderChannelIcon(item.icon)}
-                    <span className="font-medium">{item.label}</span>
-                  </div>
-                  <p className="text-sm break-all text-muted-foreground">
-                    {item.href.replace("mailto:", "")}
-                  </p>
-                </Link>
-              );
-            })}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {page.channelsItems.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="group flex flex-col gap-3 rounded-lg bg-card p-6 no-underline transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                <div className="flex items-center gap-2">
+                  {renderChannelIcon(item.icon)}
+                  <span className="text-base font-semibold text-foreground">
+                    {item.label}
+                  </span>
+                </div>
+                <p className="text-sm break-all text-muted-foreground">
+                  {item.href.replace("mailto:", "")}
+                </p>
+              </Link>
+            ))}
           </div>
         </article>
       </div>

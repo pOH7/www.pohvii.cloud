@@ -37,8 +37,8 @@ function getNavigatingAnchor(target: EventTarget | null) {
 
 export function TopLoader({
   color = "var(--primary)",
-  height = 3,
-  shadow = "0 0 10px color-mix(in oklab, var(--primary) 55%, transparent)",
+  height = 2,
+  shadow = "none",
   zIndex = 1050,
 }: TopLoaderProps) {
   const pathname = usePathname();
@@ -91,7 +91,13 @@ export function TopLoader({
   }, [clearTimers]);
 
   useEffect(() => {
-    finish();
+    const frameId = window.requestAnimationFrame(() => {
+      finish();
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+    };
   }, [pathname, finish]);
 
   useEffect(() => {

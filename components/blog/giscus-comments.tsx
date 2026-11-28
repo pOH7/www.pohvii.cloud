@@ -1,8 +1,10 @@
 "use client";
 
-import { MessageCircle } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useRef } from "react";
+import { ChatRound } from "reicon-react/icons/ChatRound";
+
+import { UiIcon } from "@/components/ui/icon";
 
 type GiscusMapping =
   | "pathname"
@@ -37,7 +39,6 @@ const SHOW_SETUP_HINT = process.env.NODE_ENV !== "production";
 function resolveGiscusTheme(mode: GiscusColorMode): string {
   if (typeof window === "undefined") return mode;
 
-  // giscus runs in an https iframe and cannot load http custom themes.
   if (window.location.protocol !== "https:") return mode;
 
   return `${window.location.origin}/giscus/${mode}.css`;
@@ -162,16 +163,16 @@ export function GiscusComments({
   }, [giscusTheme, hasRequiredConfig, isThemeReady]);
 
   return (
-    <section className="mt-16 border-t [border-top-style:dotted] pt-8">
-      <h2 className="mb-6 flex items-center gap-2 text-2xl font-bold">
-        <MessageCircle className="size-5 text-primary" />
+    <section className="mt-20 space-y-6">
+      <h2 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
+        <UiIcon icon={ChatRound} className="text-muted-foreground" />
         Comments
       </h2>
 
       {hasRequiredConfig ? (
         <div ref={containerRef} className="giscus-container" />
       ) : (
-        <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
+        <p className="rounded-lg bg-card p-6 text-sm text-muted-foreground">
           {SHOW_SETUP_HINT
             ? "Configure NEXT_PUBLIC_GISCUS_CATEGORY and NEXT_PUBLIC_GISCUS_CATEGORY_ID to enable comments."
             : "Comments are temporarily unavailable."}
