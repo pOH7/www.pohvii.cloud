@@ -10,9 +10,14 @@ import zh from "../../dictionaries/zh.json";
 
 const DICTS = { en, zh } as const;
 
+function resolveNotFoundLang(
+  params: { lang?: string } | null
+): keyof typeof DICTS {
+  return params?.lang === "zh" ? "zh" : "en";
+}
+
 export default function NotFound() {
-  const params = useParams<{ lang?: keyof typeof DICTS }>();
-  const lang = params.lang ?? "en";
+  const lang = resolveNotFoundLang(useParams<{ lang?: string }>());
   const dict = DICTS[lang];
 
   return (
