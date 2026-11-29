@@ -1,7 +1,6 @@
 "use client";
 
 import { useLenis } from "lenis/react";
-import Link from "next/link";
 import { memo, useCallback, useRef, type RefObject } from "react";
 import { ArrowLeft } from "reicon-react/icons/ArrowLeft";
 
@@ -121,10 +120,10 @@ export function BlogArticle({
     <div className="min-h-screen overflow-x-clip bg-background text-foreground">
       <div className="mx-auto w-full max-w-6xl px-6 pt-12 pb-6 md:px-8 md:pt-16">
         <Button asChild variant="ghost" size="sm" className="-ml-3">
-          <Link href={`/${lang}/blog`}>
+          <a href={`/${lang}/blog/`}>
             <UiIcon icon={ArrowLeft} />
             Back to Blog
-          </Link>
+          </a>
         </Button>
       </div>
 
@@ -220,10 +219,10 @@ function ArticleFooter({ lang }: ArticleFooterProps) {
     <div className="mx-auto w-full max-w-6xl px-6 md:px-8">
       <footer className="py-8">
         <Button asChild variant="ghost" size="sm" className="-ml-3">
-          <Link href={`/${lang}/blog`}>
+          <a href={`/${lang}/blog/`}>
             <UiIcon icon={ArrowLeft} />
             All Posts
-          </Link>
+          </a>
         </Button>
       </footer>
     </div>

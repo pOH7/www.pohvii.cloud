@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowLeft } from "reicon-react/icons/ArrowLeft";
 import { ArrowRight } from "reicon-react/icons/ArrowRight";
@@ -31,8 +30,8 @@ function KeepReadingCard({
   lang: string;
 }) {
   return (
-    <Link
-      href={`/${lang}/blog/${post.slug}`}
+    <a
+      href={`/${lang}/blog/${post.slug}/`}
       className="group flex h-full flex-col gap-3 rounded-lg bg-card p-6 no-underline transition-colors hover:bg-accent/70 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
       <div className="flex items-center gap-1 text-sm font-medium text-muted-foreground">
@@ -45,7 +44,7 @@ function KeepReadingCard({
       <p className="line-clamp-2 text-sm/6 text-muted-foreground">
         {post.description}
       </p>
-    </Link>
+    </a>
   );
 }
 

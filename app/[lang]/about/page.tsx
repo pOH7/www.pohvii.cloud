@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ArrowRight } from "reicon-react/icons/ArrowRight";
 
 import { Button } from "@/components/ui/button";
@@ -96,10 +95,10 @@ export default async function AboutPage(props: PageProps<"/[lang]/about">) {
             <p className="text-sm/6 text-muted-foreground">{page.nextBody}</p>
           </div>
           <Button asChild className="mt-8 w-full">
-            <Link href={`/${lang}/contact/`}>
+            <a href={`/${lang}/contact/`}>
               {page.cta}
               <UiIcon icon={ArrowRight} />
-            </Link>
+            </a>
           </Button>
         </aside>
       </div>

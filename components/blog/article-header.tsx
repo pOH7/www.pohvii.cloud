@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { ChatRound } from "reicon-react/icons/ChatRound";
 import { Play } from "reicon-react/icons/Play";
 
@@ -66,13 +65,13 @@ export function ArticleHeader({
         <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
           <div className="flex flex-wrap gap-2">
             {tags.map((tag) => (
-              <Link
+              <a
                 key={tag}
-                href={`/${lang}/tag/${encodeURIComponent(toTagSlug(tag))}`}
+                href={`/${lang}/tag/${encodeURIComponent(toTagSlug(tag))}/`}
                 className="rounded-sm bg-card px-3 py-1 text-sm text-muted-foreground no-underline transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 #{tag}
-              </Link>
+              </a>
             ))}
           </div>
 

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
@@ -29,7 +28,7 @@ export default function NotFound() {
         {dict.NotFound.message}
       </p>
       <Button asChild className="mt-2">
-        <Link href={`/${lang}`}>{dict.NotFound.cta}</Link>
+        <a href={`/${lang}/`}>{dict.NotFound.cta}</a>
       </Button>
     </div>
   );

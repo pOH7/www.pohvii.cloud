@@ -34,7 +34,7 @@ export default async function TagsPage(props: PageProps<"/[lang]/tag">) {
           {tags.map((tag) => (
             <Tag
               key={`tag-cloud-${tag.name}`}
-              href={`/${lang}/tag/${encodeURIComponent(toTagSlug(tag.name))}`}
+              href={`/${lang}/tag/${encodeURIComponent(toTagSlug(tag.name))}/`}
               count={tag.count}
             >
               {tag.name}

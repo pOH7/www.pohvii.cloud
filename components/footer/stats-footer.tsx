@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Tag } from "reicon-react/icons/Tag";
 
 import { UiIcon } from "@/components/ui/icon";
@@ -50,13 +49,13 @@ export function StatsFooter({ tags, lang }: StatsFooterProps) {
           </div>
         </div>
 
-        <Link
-          href={`/${lang}/blog`}
+        <a
+          href={`/${lang}/blog/`}
           className="inline-flex items-center gap-2 text-sm font-medium text-primary no-underline transition-opacity hover:opacity-80"
         >
           Browse all articles
           <UiIcon icon={Tag} />
-        </Link>
+        </a>
       </div>
     </footer>
   );

@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Globe } from "reicon-react/icons/Globe";
 import { Menu } from "reicon-react/icons/Menu";
@@ -46,7 +45,7 @@ function getLanguageSwitchPath(
   }
 
   if (pathname === `/${currentLang}`) {
-    return `/${newLang}`;
+    return `/${newLang}/`;
   }
 
   if (pathname.startsWith(`/${currentLang}/`)) {
@@ -98,7 +97,7 @@ function MobileNavigationMenu({
         <div className="absolute inset-x-0 top-full z-50 rounded-b-xl border-b border-border bg-background/95 p-6 backdrop-blur-md lg:hidden">
           <nav className="flex flex-col gap-1">
             {navigationItems.map((item) => (
-              <Link
+              <a
                 key={item.key}
                 href={item.href}
                 onClick={() => setIsSheetOpen(false)}
@@ -106,7 +105,7 @@ function MobileNavigationMenu({
                 data-active={isActiveNav(item)}
               >
                 {dictionary.Navigation[item.key]}
-              </Link>
+              </a>
             ))}
           </nav>
         </div>
@@ -125,7 +124,6 @@ function MobileNavigationMenu({
 
 export function Header({ dictionary, lang }: HeaderProps) {
   const pathname = usePathname();
-  const router = useRouter();
 
   const currentLang = pathname.startsWith("/zh")
     ? "zh"
@@ -161,15 +159,15 @@ export function Header({ dictionary, lang }: HeaderProps) {
 
     const path = getLanguageSwitchPath(pathname, currentLang, newLang);
     document.cookie = `NEXT_LOCALE=${newLang}; path=/; max-age=31536000; SameSite=Lax`;
-    router.push(path);
+    window.location.assign(path);
   };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/80 backdrop-blur-md">
       <div className="relative mx-auto w-full max-w-6xl px-6 md:px-8">
         <div className="flex h-16 items-center justify-between gap-4">
-          <Link
-            href={`/${currentLang}`}
+          <a
+            href={`/${currentLang}/`}
             className="flex items-center gap-3 text-foreground no-underline transition-opacity hover:opacity-80"
           >
             <div className="size-8 overflow-hidden rounded-sm">
@@ -186,18 +184,18 @@ export function Header({ dictionary, lang }: HeaderProps) {
             <span className="truncate text-base font-semibold tracking-tight">
               {dictionary.Header.name}
             </span>
-          </Link>
+          </a>
 
           <nav className="hidden items-center gap-8 lg:flex">
             {navigationItems.map((item) => (
-              <Link
+              <a
                 key={item.key}
                 href={item.href}
                 className="text-sm font-medium text-muted-foreground no-underline transition-colors hover:text-foreground data-[active=true]:text-primary"
                 data-active={isActiveNav(item)}
               >
                 {dictionary.Navigation[item.key]}
-              </Link>
+              </a>
             ))}
           </nav>
 

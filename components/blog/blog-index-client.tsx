@@ -292,13 +292,13 @@ export function BlogIndexClient({
                   {postSuggestions.length > 0 ? (
                     <div className="space-y-1">
                       {postSuggestions.map((post) => (
-                        <Link
+                        <a
                           key={post.slug}
-                          href={`/${lang}/blog/${post.slug}`}
+                          href={`/${lang}/blog/${post.slug}/`}
                           className="block rounded-sm px-3 py-2 text-sm text-foreground no-underline transition-colors hover:bg-accent"
                         >
                           {post.title}
-                        </Link>
+                        </a>
                       ))}
                     </div>
                   ) : null}

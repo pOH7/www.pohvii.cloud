@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowRight } from "reicon-react/icons/ArrowRight";
 
 import { UiIcon } from "@/components/ui/icon";
@@ -71,12 +70,12 @@ export function BlogCard({
         </div>
 
         <h2 className="text-xl/snug font-semibold tracking-tight text-foreground">
-          <Link
-            href={`/${lang}/blog/${slug}`}
+          <a
+            href={`/${lang}/blog/${slug}/`}
             className="no-underline transition-colors hover:text-primary focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             {title}
-          </Link>
+          </a>
         </h2>
 
         <p className="line-clamp-3 text-sm/6 text-muted-foreground">
@@ -86,23 +85,23 @@ export function BlogCard({
         <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-2">
           <div className="flex flex-wrap gap-3">
             {tags.map((tag) => (
-              <Link
+              <a
                 key={tag}
-                href={`/${lang}/tag/${encodeURIComponent(toTagSlug(tag))}`}
+                href={`/${lang}/tag/${encodeURIComponent(toTagSlug(tag))}/`}
                 className="text-sm text-muted-foreground no-underline transition-colors hover:text-foreground focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 #{tag}
-              </Link>
+              </a>
             ))}
           </div>
 
-          <Link
-            href={`/${lang}/blog/${slug}`}
+          <a
+            href={`/${lang}/blog/${slug}/`}
             className="inline-flex items-center gap-1 text-sm font-medium text-primary no-underline transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
           >
             Read article
             <UiIcon icon={ArrowRight} />
-          </Link>
+          </a>
         </div>
       </div>
     </article>

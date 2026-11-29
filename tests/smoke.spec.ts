@@ -3,6 +3,12 @@ import { expect, test, type Page } from "@playwright/test";
 const SCROLL_OFFSET_TOLERANCE_PX = 8;
 const MERMAID_FIT_RATIO = 0.9;
 
+async function stallRoutePayload(page: Page, path: string) {
+  await page.route(`**${path}index.txt`, () => {
+    // Leave the client-side navigation request pending.
+  });
+}
+
 async function expectLenisReady(page: Page) {
   await expect
     .poll(() =>
@@ -161,8 +167,12 @@ test("Chinese homepage renders the monograph introduction", async ({
   await expect(page.getByRole("link", { name: "中文" })).toHaveCount(0);
 });
 
-test("Language switcher changes from English to Chinese", async ({ page }) => {
+test("Language switcher changes to Chinese while the route payload stalls", async ({
+  page,
+}) => {
+  await stallRoutePayload(page, "/zh/");
   await page.goto("/en");
+  await expectLenisReady(page);
 
   const languageTrigger = page
     .locator('header [data-slot="dropdown-menu-trigger"][data-state="closed"]')
@@ -172,12 +182,7 @@ test("Language switcher changes from English to Chinese", async ({ page }) => {
   await expect(languageTrigger).toBeVisible();
   const chineseOption = page.getByRole("menuitemcheckbox", { name: "中文" });
 
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    await languageTrigger.click();
-    if (await chineseOption.isVisible().catch(() => false)) break;
-    await page.waitForTimeout(250);
-  }
-
+  await languageTrigger.click();
   await expect(chineseOption).toBeVisible();
   await chineseOption.click();
 
@@ -368,10 +373,15 @@ test("Hash-prefixed blog search shows tag suggestions and filters by the chosen 
   ).toHaveCount(0);
 });
 
-test("Blog post suggestions navigate to the selected article", async ({
+test("Blog post suggestions navigate while the route payload stalls", async ({
   page,
 }) => {
+  await stallRoutePayload(
+    page,
+    "/en/blog/how-to-implement-lenis-in-nextjs-app-router-1750f15b/"
+  );
   await page.goto("/en/blog");
+  await expectLenisReady(page);
 
   await typeIntoBlogSearch(page, "Lenis");
 
@@ -466,6 +476,98 @@ test("Tag index metadata stays scoped to the tag hub", async ({ page }) => {
     "href",
     "https://www.pohvii.cloud/en/tag/"
   );
+});
+
+test("Browse all topics opens on the first click while the route payload stalls", async ({
+  page,
+}) => {
+  await stallRoutePayload(page, "/en/tag/");
+  await page.goto("/en/blog/");
+  await expectLenisReady(page);
+
+  await page.getByRole("link", { name: "Browse all topics" }).click();
+
+  await expect(page).toHaveURL(/\/en\/tag\/$/);
+  await expect(
+    page.getByRole("heading", { name: /tags used on articles/, level: 1 })
+  ).toBeInViewport();
+});
+
+test("Mobile navigation opens the blog while the route payload stalls", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await stallRoutePayload(page, "/en/blog/");
+  await page.goto("/en/");
+  await expectLenisReady(page);
+
+  await page.getByRole("button", { name: "Toggle menu" }).click();
+  await page.getByRole("link", { name: "Blog", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/en\/blog\/$/);
+  await expect(
+    page.getByRole("heading", { name: "Blog", level: 1 })
+  ).toBeVisible();
+});
+
+test("A topic link opens while the route payload stalls", async ({ page }) => {
+  await stallRoutePayload(page, "/en/tag/Proxmox/");
+  await page.goto("/en/blog/");
+  await expectLenisReady(page);
+
+  await page.getByRole("link", { name: "Articles about Proxmox" }).click();
+
+  await expect(page).toHaveURL(/\/en\/tag\/Proxmox\/$/);
+  await expect(
+    page.getByRole("heading", { name: /Proxmox/, level: 1 })
+  ).toBeVisible();
+});
+
+test("The progress bar stays visible while the destination document loads", async ({
+  page,
+}) => {
+  await stallRoutePayload(page, "/en/blog/");
+  const releaseDocument = Promise.withResolvers<void>();
+  await page.route("**/en/blog/", async (route) => {
+    await releaseDocument.promise;
+    await route.continue();
+  });
+
+  await page.goto("/en/");
+  await expectLenisReady(page);
+
+  const progress = "div[aria-hidden=true].fixed.top-0.right-0.left-0 > div";
+  try {
+    const visibility = await page.evaluate(async (selector) => {
+      const link = document.querySelector<HTMLAnchorElement>(
+        'header nav a[href="/en/blog/"]'
+      );
+      const bar = document.querySelector(selector);
+      if (!link || !bar)
+        throw new Error("Expected the blog link and progress bar");
+
+      const isBarVisible = () => {
+        const style = window.getComputedStyle(bar);
+        return (
+          style.opacity === "1" && new DOMMatrixReadOnly(style.transform).a > 0
+        );
+      };
+
+      link.click();
+      await new Promise((resolve) => window.setTimeout(resolve, 350));
+      const initiallyVisible = isBarVisible();
+      // Observe the original document past the previous 1.4s timeout.
+      await new Promise((resolve) => window.setTimeout(resolve, 1_450));
+      return [initiallyVisible, isBarVisible()];
+    }, progress);
+    expect(page.url()).toMatch(/\/en\/$/);
+    expect(visibility).toEqual([true, true]);
+  } finally {
+    releaseDocument.resolve();
+  }
+
+  await expect(page).toHaveURL(/\/en\/blog\/$/);
+  await expect(page.locator(progress)).toHaveCSS("opacity", "0");
 });
 
 test("Blog cards show updated date when lastModified exists", async ({

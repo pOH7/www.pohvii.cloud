@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 type TagProps = {
   children: React.ReactNode;
   href?: string;
@@ -24,12 +22,12 @@ const Tag: React.FC<TagProps> = ({ children, href, count, className = "" }) => {
 
   if (href) {
     return (
-      <Link
+      <a
         href={href}
         className="inline-flex cursor-pointer items-center rounded-sm bg-card px-4 py-2 text-sm no-underline transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         {tagContent}
-      </Link>
+      </a>
     );
   }
 
