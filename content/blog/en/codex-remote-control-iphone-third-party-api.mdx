@@ -1,0 +1,180 @@
+---
+title: Use Codex Remote Control on iPhone With a Third-Party API Provider
+description: >-
+  Pair macOS Codex with iPhone Remote Control via a ChatGPT Free account while
+  routing inference to a third-party API relay with experimental_bearer_token.
+date: 2026-12-25
+author: Léon Zhang
+category: Developer Experience
+tags:
+  - Codex
+  - macOS
+  - iOS
+  - API
+  - Authentication
+  - Developer Tools
+id: 5f29f00d
+---
+
+If you sign in to Codex on macOS with an API key alone, official iPhone remote
+control is unavailable. OpenAI's [feature availability matrix](https://learn.chatgpt.com/docs/pricing#feature-availability)
+limits mobile remote control to ChatGPT account logins.
+
+You do not need a Plus or Pro subscription to unlock it. OpenAI opened Codex
+Remote to all ChatGPT plans, including **ChatGPT Free** ([ChatGPT release notes](https://help.openai.com/en/articles/6825453-chatgpt-release-notes)).
+You can split authentication from inference billing by signing in with a free
+ChatGPT account for iPhone pairing while configuring a custom provider in
+`~/.codex/config.toml` with `experimental_bearer_token` and
+`requires_openai_auth = true`.
+
+| Responsibility                    | Handled By               |
+| --------------------------------- | ------------------------ |
+| Account login and pairing         | ChatGPT Free             |
+| iPhone Remote Control             | ChatGPT Free             |
+| Model inference and billing       | Third-party API provider |
+| Task execution and local sessions | macOS host               |
+
+OpenAI does not officially guarantee compatibility between mobile Remote Control
+and third-party model providers, so verify billing logs on both devices after
+setup.
+
+## 1. Pair Mac and iPhone First
+
+Complete the ChatGPT sign-in and QR pairing before enabling the custom provider:
+
+1. Temporarily comment out `model_provider` in `~/.codex/config.toml` and remove
+   any global OpenAI base URL override pointing at a relay.
+2. Sign out of API-key mode in the macOS Codex (or ChatGPT) desktop app, then
+   sign in with your ChatGPT Free account.
+3. Open **Settings** -> **Connections** -> **Control this Mac** -> **Set up**.
+4. Sign in to the same ChatGPT account and workspace in the iPhone ChatGPT app,
+   then scan the QR code to pair ([official remote connections guide](https://learn.chatgpt.com/docs/remote-connections)).
+5. Confirm your Mac is reachable from iPhone, then quit the macOS desktop app
+   completely (`Cmd+Q`).
+
+**You do not need to edit `~/.codex/auth.json` by hand.** Older community notes
+often recommend writing `{"auth_mode":"chatgpt","OPENAI_API_KEY":null}` into
+`auth.json` before signing in, but signing in through the app generates
+`auth.json` cleanly on its own.
+
+After pairing, do not run `codex login --with-api-key` or switch back to
+API-key login in the app, because that overwrites the ChatGPT credentials.
+
+## 2. Configure the Custom Provider in `~/.codex/config.toml`
+
+Add or restore your custom provider configuration in `~/.codex/config.toml`:
+
+```toml
+model_provider = "relay"
+model = "gpt-5.4"
+
+[model_providers.relay]
+name = "Custom Relay"
+base_url = "https://your-relay.example.com/v1"
+wire_api = "responses"
+experimental_bearer_token = "sk-xxxx"
+requires_openai_auth = true
+```
+
+Keep a few TOML and Codex constraints in mind:
+
+- Place top-level keys (`model_provider`, `model`) **above** the first
+  `[section]` header.
+- Replace `base_url`, `model`, and `sk-xxxx` with values supported by your
+  relay. The endpoint must support the OpenAI **Responses API**
+  (`wire_api = "responses"`).
+- **Keep your existing provider ID** if you previously used a custom provider
+  (for example, keep `[model_providers.newapi]` instead of renaming it to
+  `relay`), so older local sessions remain matched to that provider.
+
+Because `experimental_bearer_token` stores a literal secret on disk, restrict
+the file permissions before relaunching the app:
+
+```bash
+chmod 600 ~/.codex/config.toml
+```
+
+Then open the macOS desktop app normally.
+
+## 3. Verify Routing and Billing
+
+Do not assume the route worked just because the iPhone UI responds. Test both
+turns explicitly:
+
+1. Start a new thread on macOS (not on iPhone—see the caveat below) and send a
+   prompt. Confirm a request appears in your relay's usage log.
+2. Open that same thread on iPhone Remote and send a follow-up prompt. Confirm a
+   second request appears in your relay's usage log.
+
+Only treat the setup as working once both turns show up on the relay dashboard.
+
+## Why This Combination Works
+
+Two parts of the Codex source explain why `experimental_bearer_token` and
+`requires_openai_auth = true` can coexist cleanly:
+
+1. **`requires_openai_auth = true` preserves the ChatGPT session layer.** In
+   [`codex-rs/model-provider-info/src/lib.rs`](https://github.com/openai/codex/blob/main/codex-rs/model-provider-info/src/lib.rs),
+   `requires_openai_auth` marks the provider as participating in OpenAI/ChatGPT
+   authentication rather than skipping account login. Keeping it enabled lets
+   account-backed client features such as Remote Control stay active.
+2. **Explicit provider bearer tokens take precedence on model requests.** In
+   [`codex-rs/model-provider/src/auth.rs`](https://github.com/openai/codex/blob/main/codex-rs/model-provider/src/auth.rs),
+   `resolve_provider_auth()` calls `bearer_auth_for_provider()` **before**
+   falling back to `requires_openai_auth`:
+   1. `env_key` (environment variable)
+   2. `experimental_bearer_token` (literal token in `config.toml`)
+   3. ChatGPT login or OpenAI API credentials from `auth.json` (only if both
+      explicit options above are absent and `requires_openai_auth = true`)
+
+Using `experimental_bearer_token` is also practical for the macOS desktop app.
+GUI apps launched from Finder, Dock, or Spotlight do not inherit shell exports
+from `~/.zshrc`, whereas `config.toml` is read on every launch without needing a
+terminal wrapper script.
+
+## Known Caveat: Start Threads on macOS, Continue on iPhone
+
+There is an important difference between continuing a desktop thread and
+creating a brand-new thread from iPhone, tracked in
+[`openai/codex` #33054](https://github.com/openai/codex/issues/33054):
+
+| Action                         | Recorded Provider                    | Result                                                                                    |
+| ------------------------------ | ------------------------------------ | ----------------------------------------------------------------------------------------- |
+| Start thread on macOS          | `model_provider=<custom>`            | Routes through your third-party relay                                                     |
+| Continue that thread on iPhone | Keeps `model_provider=<custom>`      | Continues routing through your relay                                                      |
+| Start a new thread on iPhone   | Overrides to `model_provider=openai` | Falls back to ChatGPT quota or fails with `400 invalid_request_error` for API-only models |
+
+Make the daily habit simple: **create the session on macOS, then continue it on
+iPhone.** Your Mac must remain awake, online, and running the desktop app while
+you use Remote Control.
+
+## Security Trade-Offs
+
+This setup trades convenience for two risks worth managing deliberately:
+
+- **Fallback credential exposure with `requires_openai_auth = true`**: Because
+  `resolve_provider_auth()` falls back to ChatGPT login credentials if neither
+  `env_key` nor `experimental_bearer_token` is set, never comment out
+  `experimental_bearer_token` while leaving `base_url` pointed at a third-party
+  host and `requires_openai_auth = true`. Do not configure `usage_url` against
+  an untrusted relay either. If Remote Control works in your client version with
+  `requires_openai_auth = false`, prefer `false` to eliminate that fallback
+  path completely.
+- **Plaintext key in `config.toml`**: Keep `~/.codex/config.toml` out of Git and
+  dotfile sync, keep its mode at `0600`, and use a spend-limited relay key. If
+  you want to avoid storing a literal key in `config.toml`, switch
+  `experimental_bearer_token` to `env_key` and launch the app from a shell (or
+  export the variable to the user GUI session with `launchctl setenv`).
+- **No-ChatGPT alternative**: If you do not want a ChatGPT login on the Mac at
+  all, stay on API-key auth and resume sessions from iPhone over SSH (via
+  Tailscale or WireGuard) with `codex resume --all`.
+
+## References
+
+- [OpenAI Docs: Codex Remote Connections](https://learn.chatgpt.com/docs/remote-connections)
+- [OpenAI Docs: Codex Authentication — Alternative Model Providers](https://learn.chatgpt.com/docs/auth#alternative-model-providers)
+- [OpenAI Docs: Codex Feature Availability](https://learn.chatgpt.com/docs/pricing#feature-availability)
+- [OpenAI Help: ChatGPT Release Notes](https://help.openai.com/en/articles/6825453-chatgpt-release-notes)
+- [`openai/codex` #33054: Codex Remote mobile-created tasks ignore the host model provider](https://github.com/openai/codex/issues/33054)
+- [`codex-rs/model-provider/src/auth.rs`](https://github.com/openai/codex/blob/main/codex-rs/model-provider/src/auth.rs)
+- [`codex-rs/model-provider-info/src/lib.rs`](https://github.com/openai/codex/blob/main/codex-rs/model-provider-info/src/lib.rs)
