@@ -71,7 +71,7 @@
       "oxlint --type-aware --fix --no-error-on-unmatched-pattern",
       "oxfmt --write"
     ],
-    "*.{json,md,mdx,css,html,yml,yaml,toml,astro}": [
+    "*.{json,md,mdx,css,html,yml,yaml,toml}": [
       "oxfmt --write"
     ]
   },
