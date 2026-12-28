@@ -1,0 +1,74 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  lang="en"
+  title="404 | Léon Zhang"
+  description="The page you're looking for could not be found."
+  canonicalPath="/404/"
+>
+  <section class="mx-auto flex min-h-[64vh] w-full max-w-[1120px] flex-col justify-center px-5 py-24 md:px-8 md:py-32">
+    <div class="max-w-[620px] space-y-6">
+      <p class="font-mono text-[72px] leading-none font-semibold tracking-[-0.04em] text-ink md:text-[96px]">
+        404<span class="text-accent-text">.</span>
+      </p>
+
+      <h1
+        data-not-found-title
+        class="text-2xl leading-snug font-semibold tracking-[-0.02em] text-ink"
+      >
+        The page you're looking for could not be found.
+      </h1>
+
+      <p
+        data-not-found-body
+        class="text-base leading-[1.7] text-ink-secondary"
+      >
+        The address may have changed or never existed. Return to the homepage or
+        browse the engineering archive.
+      </p>
+
+      <div class="pt-2">
+        <a
+          data-not-found-cta
+          href="/en/"
+          class="inline-flex items-center gap-2.5 rounded-md bg-accent px-5 py-3 text-base font-medium text-accent-on-fill no-underline transition-opacity duration-150 hover:opacity-90"
+        >
+          <span data-not-found-cta-label>Go back home</span>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            class="size-[18px]"
+          >
+            <path
+              d="M5 12H19M19 12L13 6M19 12L13 18"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    if (window.location.pathname.startsWith("/zh")) {
+      const title = document.querySelector("[data-not-found-title]");
+      const body = document.querySelector("[data-not-found-body]");
+      const cta = document.querySelector<HTMLAnchorElement>(
+        "[data-not-found-cta]"
+      );
+      const ctaLabel = document.querySelector("[data-not-found-cta-label]");
+      if (title) title.textContent = "未找到您要访问的页面。";
+      if (body)
+        body.textContent =
+          "页面地址可能已变更或不存在，可以返回首页或前往博客归档继续浏览。";
+      if (cta) cta.href = "/zh/";
+      if (ctaLabel) ctaLabel.textContent = "返回首页";
+    }
+  </script>
+</BaseLayout>

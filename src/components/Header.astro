@@ -1,0 +1,412 @@
+---
+import {
+  getDictionary,
+  getLanguageSwitchPath,
+  type SupportedLang,
+} from "@/lib/i18n";
+
+export interface Props {
+  lang: SupportedLang;
+  activeNav?: "home" | "blog" | "about" | "contact";
+  pathname: string;
+  showReadingProgress?: boolean;
+}
+
+const { lang, activeNav, pathname, showReadingProgress = false } = Astro.props;
+const dict = getDictionary(lang);
+
+const navItems = [
+  { key: "home" as const, label: dict.Navigation.home, href: `/${lang}/` },
+  { key: "blog" as const, label: dict.Navigation.blog, href: `/${lang}/blog/` },
+  {
+    key: "about" as const,
+    label: dict.Navigation.about,
+    href: `/${lang}/about/`,
+  },
+  {
+    key: "contact" as const,
+    label: dict.Navigation.contact,
+    href: `/${lang}/contact/`,
+  },
+];
+
+const enHref = getLanguageSwitchPath(pathname, lang, "en");
+const zhHref = getLanguageSwitchPath(pathname, lang, "zh");
+---
+
+<header
+  data-site-header
+  class="sticky top-0 z-40 w-full border-b border-transparent bg-canvas/88 backdrop-blur-md transition-colors duration-200 data-[scrolled=true]:border-border"
+>
+  <div class="mx-auto flex h-[68px] w-full max-w-[1120px] items-center justify-between gap-4 px-5 md:px-8">
+    <a
+      href={`/${lang}/`}
+      class="flex min-w-0 items-center gap-3 text-ink no-underline transition-opacity duration-150 hover:opacity-85"
+    >
+      <img
+        src="/android-chrome-192x192.png"
+        alt={dict.Header.name}
+        width="28"
+        height="28"
+        class="size-7 shrink-0 rounded-full object-cover"
+      />
+      <span class="truncate text-[18px] leading-6 font-semibold tracking-[-0.02em] text-ink">
+        {dict.Header.name}
+      </span>
+      <span
+        aria-hidden="true"
+        class="hidden font-mono text-sm text-ink-muted sm:inline"
+      >
+        / pohvii.cloud
+      </span>
+    </a>
+
+    <nav aria-label="Primary" class="hidden items-center gap-8 lg:flex">
+      {
+        navItems.map((item) => {
+          const isActive = activeNav === item.key;
+          return (
+            <a
+              href={item.href}
+              data-active={isActive ? "true" : "false"}
+              class="relative py-1 text-sm font-medium text-ink-secondary no-underline transition-colors duration-150 hover:text-ink data-[active=true]:text-ink"
+            >
+              {item.label}
+              {isActive && (
+                <span
+                  aria-hidden="true"
+                  class="absolute inset-x-0 -bottom-1 h-[2px] bg-accent-text"
+                />
+              )}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div class="flex items-center gap-4">
+      <div
+        role="group"
+        aria-label={dict.Header.selectLanguage}
+        class="flex items-center gap-1.5 text-sm"
+      >
+        <a
+          href={enHref}
+          hreflang="en"
+          data-locale-link="en"
+          aria-current={lang === "en" ? "page" : undefined}
+          class:list={[
+            "font-mono no-underline transition-colors duration-150",
+            lang === "en"
+              ? "font-medium text-ink"
+              : "text-ink-muted hover:text-ink",
+          ]}
+        >
+          EN
+        </a>
+        <span aria-hidden="true" class="font-mono text-ink-muted">/</span>
+        <a
+          href={zhHref}
+          hreflang="zh"
+          data-locale-link="zh"
+          aria-current={lang === "zh" ? "page" : undefined}
+          class:list={[
+            "no-underline transition-colors duration-150",
+            lang === "zh"
+              ? "font-medium text-ink"
+              : "text-ink-muted hover:text-ink",
+          ]}
+        >
+          中文
+        </a>
+      </div>
+
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label={dict.Header.toggleTheme}
+        class="inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-ink-secondary transition-colors duration-150 hover:bg-elevated hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
+      >
+        <svg
+          data-icon-sun
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          class="hidden size-[18px] dark:block"
+        >
+          <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.75" />
+          <path
+            d="M12 3V5M12 19V21M3 12H5M19 12H21M5.6 5.6L7.1 7.1M16.9 16.9L18.4 18.4M18.4 5.6L16.9 7.1M7.1 16.9L5.6 18.4"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+          />
+        </svg>
+        <svg
+          data-icon-moon
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          class="block size-[18px] dark:hidden"
+        >
+          <path
+            d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        data-mobile-menu-toggle
+        aria-label={dict.Header.toggleMenu}
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        class="inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-ink transition-colors duration-150 hover:bg-elevated lg:hidden"
+      >
+        <svg
+          data-menu-open-icon
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          class="size-[18px]"
+        >
+          <path
+            d="M4 7H20M4 12H20M4 17H20"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+          />
+        </svg>
+        <svg
+          data-menu-close-icon
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          class="hidden size-[18px]"
+        >
+          <path
+            d="M6 6L18 18M18 6L6 18"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  {
+    showReadingProgress && (
+      <div
+        aria-hidden="true"
+        class="h-[2px] w-full bg-border"
+      >
+        <div
+          data-reading-progress
+          class="h-full w-0 bg-accent-text transition-[width] duration-75 ease-out"
+        />
+      </div>
+    )
+  }
+
+  <div
+    id="mobile-nav-drawer"
+    data-mobile-nav-drawer
+    hidden
+    class="border-y border-border bg-surface px-5 py-4 lg:hidden"
+  >
+    <nav aria-label="Mobile" class="flex flex-col gap-1">
+      {
+        navItems.map((item) => {
+          const isActive = activeNav === item.key;
+          return (
+            <a
+              href={item.href}
+              data-active={isActive ? "true" : "false"}
+              class:list={[
+                "rounded-md px-3 py-3 text-base font-medium no-underline transition-colors duration-150",
+                isActive
+                  ? "bg-accent-subtle text-accent-text"
+                  : "text-ink hover:bg-elevated",
+              ]}
+            >
+              {item.label}
+            </a>
+          );
+        })
+      }
+    </nav>
+    <div class="mt-4 flex items-center justify-between border-t border-border px-3 pt-4 text-sm">
+      <span class="text-ink-muted">{dict.Header.language}</span>
+      <div class="flex items-center gap-2">
+        <a
+          href={enHref}
+          hreflang="en"
+          class:list={[
+            "no-underline",
+            lang === "en" ? "font-medium text-ink" : "text-ink-muted",
+          ]}
+        >
+          English
+        </a>
+        <span aria-hidden="true" class="text-ink-muted">/</span>
+        <a
+          href={zhHref}
+          hreflang="zh"
+          class:list={[
+            "no-underline",
+            lang === "zh" ? "font-medium text-ink" : "text-ink-muted",
+          ]}
+        >
+          中文
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-site-header]");
+  const updateHeaderScroll = () => {
+    if (!header) return;
+    header.dataset.scrolled = window.scrollY > 8 ? "true" : "false";
+  };
+  window.addEventListener("scroll", updateHeaderScroll, { passive: true });
+  updateHeaderScroll();
+
+  const progressEl = document.querySelector<HTMLElement>(
+    "[data-reading-progress]"
+  );
+  if (progressEl) {
+    const updateProgress = () => {
+      const scrollable =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const pct =
+        scrollable > 0
+          ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100))
+          : 0;
+      progressEl.style.width = `${pct}%`;
+    };
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress, { passive: true });
+    updateProgress();
+  }
+
+  const menuBtn = document.querySelector<HTMLButtonElement>(
+    "[data-mobile-menu-toggle]"
+  );
+  const drawer = document.querySelector<HTMLElement>("[data-mobile-nav-drawer]");
+  const openIcon = menuBtn?.querySelector<SVGElement>("[data-menu-open-icon]");
+  const closeIcon = menuBtn?.querySelector<SVGElement>("[data-menu-close-icon]");
+
+  menuBtn?.addEventListener("click", () => {
+    if (!drawer) return;
+    const isOpen = !drawer.hidden;
+    drawer.hidden = isOpen;
+    menuBtn.setAttribute("aria-expanded", String(!isOpen));
+    openIcon?.classList.toggle("hidden", !isOpen);
+    closeIcon?.classList.toggle("hidden", isOpen);
+  });
+
+  const themeBtn = document.querySelector<HTMLButtonElement>(
+    "[data-theme-toggle]"
+  );
+
+  const applyTheme = (nextTheme: "dark" | "light") => {
+    document.documentElement.classList.toggle("dark", nextTheme === "dark");
+    document.documentElement.dataset.theme = nextTheme;
+    try {
+      localStorage.setItem("theme", nextTheme);
+    } catch {
+      // Ignore storage failures
+    }
+    window.dispatchEvent(
+      new CustomEvent("pohvii:theme-change", { detail: { theme: nextTheme } })
+    );
+  };
+
+  themeBtn?.addEventListener("click", async () => {
+    const isDark = document.documentElement.classList.contains("dark");
+    const nextTheme = isDark ? "light" : "dark";
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const docWithVT = document as Document & {
+      startViewTransition?: (cb: () => void) => {
+        ready: Promise<void>;
+        finished: Promise<void>;
+      };
+    };
+
+    if (reduced || typeof docWithVT.startViewTransition !== "function") {
+      applyTheme(nextTheme);
+      return;
+    }
+
+    const rect = themeBtn.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const maxRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const root = document.documentElement;
+    root.dataset.themeTransition =
+      nextTheme === "dark" ? "to-dark" : "to-light";
+
+    const transition = docWithVT.startViewTransition(() => {
+      applyTheme(nextTheme);
+    });
+
+    transition.finished
+      .catch(() => undefined)
+      .finally(() => {
+        delete root.dataset.themeTransition;
+      });
+
+    try {
+      await transition.ready;
+      const clip = [
+        `circle(0px at ${x}px ${y}px)`,
+        `circle(${maxRadius}px at ${x}px ${y}px)`,
+      ];
+      const full = [
+        `circle(${maxRadius}px at ${x}px ${y}px)`,
+        `circle(${maxRadius}px at ${x}px ${y}px)`,
+      ];
+      const opts: KeyframeAnimationOptions = {
+        duration: 360,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        fill: "both",
+      };
+
+      if (nextTheme === "light") {
+        root.animate(
+          { clipPath: clip },
+          { ...opts, pseudoElement: "::view-transition-new(root)" }
+        );
+        root.animate(
+          { clipPath: full },
+          { ...opts, pseudoElement: "::view-transition-old(root)" }
+        );
+      } else {
+        root.animate(
+          { clipPath: [...clip].reverse() },
+          { ...opts, pseudoElement: "::view-transition-old(root)" }
+        );
+        root.animate(
+          { clipPath: full },
+          { ...opts, pseudoElement: "::view-transition-new(root)" }
+        );
+      }
+    } catch {
+      // Fallback already applied
+    }
+  });
+</script>

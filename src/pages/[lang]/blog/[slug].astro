@@ -1,0 +1,431 @@
+---
+import { render } from "astro:content";
+
+import GiscusComments from "@/components/GiscusComments.astro";
+import MdxCodeDiff from "@/components/mdx/MdxCodeDiff.astro";
+import MdxHlsVideoPlayer from "@/components/mdx/MdxHlsVideoPlayer.astro";
+import MdxLink from "@/components/mdx/MdxLink.astro";
+import MdxPre from "@/components/mdx/MdxPre.astro";
+import TableOfContents from "@/components/TableOfContents.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import {
+  getAdjacentPosts,
+  getPostsByLang,
+  getRelatedPosts,
+  type BlogPost,
+} from "@/lib/blog";
+import { SITE_URL, supportedLangs, type SupportedLang } from "@/lib/i18n";
+import { toTagSlug } from "@/lib/tag-slug";
+
+export async function getStaticPaths() {
+  const paths: Array<{
+    params: { lang: SupportedLang; slug: string };
+    props: { post: BlogPost; allPosts: BlogPost[] };
+  }> = [];
+
+  for (const lang of supportedLangs) {
+    const allPosts = await getPostsByLang(lang);
+    for (const post of allPosts) {
+      paths.push({
+        params: { lang, slug: post.slug },
+        props: { post, allPosts },
+      });
+    }
+  }
+
+  return paths;
+}
+
+const lang = Astro.params.lang as SupportedLang;
+const { post, allPosts } = Astro.props;
+const { Content, headings } = await render(post.entry);
+
+const adjacent = getAdjacentPosts(allPosts, post.slug);
+const relatedPosts = getRelatedPosts(allPosts, post, 2);
+const canonicalPath = `/${lang}/blog/${post.slug}/`;
+const markdownPayload = `# ${post.title}\n\n${post.rawBody.trim()}`;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: post.title,
+  description: post.description,
+  datePublished: post.date.toISOString(),
+  ...(post.lastModified
+    ? { dateModified: post.lastModified.toISOString() }
+    : {}),
+  author: {
+    "@type": "Person",
+    name: post.author,
+  },
+  url: `${SITE_URL}${canonicalPath}`,
+  keywords: post.tags,
+};
+
+const ui =
+  lang === "zh"
+    ? {
+        back: "返回博客",
+        comments: "评论",
+        copyMd: "复制 Markdown",
+        copied: "已复制",
+        keepReading: "继续阅读",
+        previous: "上一篇",
+        next: "下一篇",
+        related: "相关文章",
+      }
+    : {
+        back: "Back to Blog",
+        comments: "Comments",
+        copyMd: "Copy Markdown",
+        copied: "Copied",
+        keepReading: "Keep Reading",
+        previous: "Previous",
+        next: "Next",
+        related: "Related articles",
+      };
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${post.title} | Léon Zhang`}
+  description={post.description}
+  canonicalPath={canonicalPath}
+  activeNav="blog"
+  ogType="article"
+  ogImage={post.image || "/og-default-blog.svg"}
+  twitterImage={post.image || "/twitter-default-blog.svg"}
+  articleMeta={{
+    publishedTime: post.date.toISOString(),
+    ...(post.lastModified
+      ? { modifiedTime: post.lastModified.toISOString() }
+      : {}),
+    author: post.author,
+    section: post.category,
+    tags: post.tags,
+  }}
+  jsonLd={jsonLd}
+  showReadingProgress={true}
+>
+  <div class="mx-auto w-full max-w-[1120px] px-5 pt-10 pb-24 md:px-8 md:pt-12">
+    <header class="space-y-6 border-b border-border pb-10">
+      <a
+        href={`/${lang}/blog/`}
+        class="inline-flex items-center gap-2 text-sm font-medium text-ink-secondary no-underline transition-colors duration-150 hover:text-ink"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          class="size-4"
+        >
+          <path
+            d="M19 12H5M5 12L11 6M5 12L11 18"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span>{ui.back}</span>
+      </a>
+
+      <h1 class="max-w-[920px] text-[34px] leading-[1.15] font-semibold tracking-[-0.025em] text-balance text-ink md:text-[48px] md:leading-[1.12] md:tracking-[-0.03em]">
+        {post.title}
+      </h1>
+
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm tabular-nums text-ink-muted">
+        <span>{post.category}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={post.isoDate}>{post.isoDate}</time>
+        {
+          post.updatedLabel && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{post.updatedLabel}</span>
+            </>
+          )
+        }
+        <span aria-hidden="true">·</span>
+        <span>{post.readTime}</span>
+        <span aria-hidden="true">·</span>
+        <span>{post.author}</span>
+      </div>
+
+      {
+        post.description && (
+          <p class="max-w-[68ch] text-base leading-[1.7] text-ink-secondary">
+            {post.description}
+          </p>
+        )
+      }
+
+      <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+        <div class="flex flex-wrap gap-x-4 gap-y-2 font-mono text-sm text-ink-muted">
+          {
+            post.tags.map((tag) => (
+              <a
+                href={`/${lang}/tag/${encodeURIComponent(toTagSlug(tag))}/`}
+                class="text-inherit no-underline transition-colors duration-150 hover:text-ink"
+              >
+                #{tag}
+              </a>
+            ))
+          }
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            data-jump-comments
+            class="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:border-border-strong hover:bg-elevated hover:text-ink"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              class="size-4"
+            >
+              <path
+                d="M21 11.5A8.38 8.38 0 0 1 12.5 20A8.5 8.5 0 0 1 8.7 19.1L3 21L4.9 15.3A8.5 8.5 0 0 1 4 11.5A8.38 8.38 0 0 1 12.5 3A8.38 8.38 0 0 1 21 11.5Z"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>{ui.comments}</span>
+          </button>
+
+          <button
+            type="button"
+            data-copy-markdown
+            data-copied-label={ui.copied}
+            data-default-label={ui.copyMd}
+            class="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:border-border-strong hover:bg-elevated hover:text-ink"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              class="size-4"
+            >
+              <rect
+                x="9"
+                y="9"
+                width="11"
+                height="11"
+                rx="2"
+                stroke="currentColor"
+                stroke-width="1.75"
+              />
+              <path
+                d="M5 15H4A2 2 0 0 1 2 13V4A2 2 0 0 1 4 2H13A2 2 0 0 1 15 4V5"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span data-copy-md-text>{ui.copyMd}</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    {
+      (post.video || post.image) && (
+        <div class="mt-10 overflow-hidden rounded-lg border border-border">
+          {post.video ? (
+            <video
+              src={post.video}
+              poster={post.image || undefined}
+              controls
+              muted
+              preload="metadata"
+              class="aspect-video w-full object-cover"
+            >
+              <track kind="captions" />
+            </video>
+          ) : (
+            <img
+              src={post.image}
+              alt={post.title}
+              class="aspect-video w-full object-cover"
+            />
+          )}
+        </div>
+      )
+    }
+
+    <div class="mt-12 flex items-start gap-14 lg:gap-20">
+      <article class="min-w-0 flex-1 lg:max-w-[740px]">
+        <div class="blog-article-content">
+          <Content
+            components={{
+              pre: MdxPre,
+              a: MdxLink,
+              CodeDiff: MdxCodeDiff,
+              HlsVideoPlayer: MdxHlsVideoPlayer,
+            }}
+          />
+        </div>
+      </article>
+
+      <TableOfContents headings={headings} lang={lang} />
+    </div>
+
+    {
+      (adjacent.previous || adjacent.next) && (
+        <section class="mt-16 border-y border-border py-10">
+          <h2 class="sr-only">{ui.keepReading}</h2>
+          <div class="grid gap-8 md:grid-cols-2 md:gap-12">
+            <div>
+              {adjacent.previous && (
+                <a
+                  href={`/${lang}/blog/${adjacent.previous.slug}/`}
+                  class="group block space-y-2 no-underline"
+                >
+                  <span class="font-mono text-sm text-ink-muted">
+                    ← {ui.previous}
+                  </span>
+                  <p class="text-base font-semibold text-ink transition-colors duration-150 group-hover:text-accent-text">
+                    {adjacent.previous.title}
+                  </p>
+                </a>
+              )}
+            </div>
+
+            <div class="md:text-right">
+              {adjacent.next && (
+                <a
+                  href={`/${lang}/blog/${adjacent.next.slug}/`}
+                  class="group block space-y-2 no-underline"
+                >
+                  <span class="font-mono text-sm text-ink-muted">
+                    {ui.next} →
+                  </span>
+                  <p class="text-base font-semibold text-ink transition-colors duration-150 group-hover:text-accent-text">
+                    {adjacent.next.title}
+                  </p>
+                </a>
+              )}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <GiscusComments term={post.id || post.slug} lang={lang} />
+
+    {
+      relatedPosts.length > 0 && (
+        <section class="mt-6 space-y-6">
+          <h2 class="text-2xl leading-snug font-semibold tracking-[-0.02em] text-ink">
+            {ui.related}
+          </h2>
+          <div class="grid gap-8 md:grid-cols-2 md:gap-12">
+            {relatedPosts.map((related) => (
+              <article class="group space-y-2.5 border-t border-border pt-5">
+                <h3 class="text-base font-semibold text-ink">
+                  <a
+                    href={`/${lang}/blog/${related.slug}/`}
+                    class="text-inherit no-underline transition-colors duration-150 group-hover:text-accent-text"
+                  >
+                    {related.title}
+                  </a>
+                </h3>
+                <p class="font-mono text-sm tabular-nums text-ink-muted">
+                  {related.updatedLabel ?? related.isoDate} · {related.readTime}
+                </p>
+                <p class="line-clamp-2 text-base leading-relaxed text-ink-secondary">
+                  {related.description}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </div>
+
+  <script
+    id="article-raw-markdown"
+    type="application/json"
+    set:html={JSON.stringify(markdownPayload)}
+  />
+
+  <script>
+    const copyText = async (text: string): Promise<boolean> => {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-copy-code]")
+      .forEach((button) => {
+        button.addEventListener("click", async () => {
+          const block = button.closest("[data-mdx-code-block]");
+          const codeEl = block?.querySelector("pre code");
+          if (!codeEl) return;
+
+          const lines = codeEl.querySelectorAll("[data-line]");
+          const text =
+            lines.length > 0
+              ? Array.from(lines)
+                  .map((ln) => (ln.textContent ?? "").replace(/\u00A0/g, " "))
+                  .join("\n")
+                  .replace(/\s+$/, "")
+              : (codeEl.textContent ?? "").replace(/\s+$/, "");
+
+          const ok = await copyText(text);
+          const label = button.querySelector<HTMLElement>("[data-copy-label]");
+          if (ok && label) {
+            label.textContent = "Copied";
+            window.setTimeout(() => {
+              label.textContent = "Copy";
+            }, 1500);
+          }
+        });
+      });
+
+    const copyMdBtn = document.querySelector<HTMLButtonElement>(
+      "[data-copy-markdown]"
+    );
+    const mdDataEl = document.getElementById("article-raw-markdown");
+    copyMdBtn?.addEventListener("click", async () => {
+      if (!mdDataEl?.textContent) return;
+      const raw = JSON.parse(mdDataEl.textContent) as string;
+      const ok = await copyText(raw);
+      const label = copyMdBtn.querySelector<HTMLElement>("[data-copy-md-text]");
+      if (ok && label) {
+        label.textContent = copyMdBtn.dataset.copiedLabel ?? "Copied";
+        window.setTimeout(() => {
+          label.textContent = copyMdBtn.dataset.defaultLabel ?? "Copy Markdown";
+        }, 1500);
+      }
+    });
+
+    const commentsBtn = document.querySelector<HTMLButtonElement>(
+      "[data-jump-comments]"
+    );
+    commentsBtn?.addEventListener("click", () => {
+      const target = document.getElementById("comments");
+      if (!target) return;
+      const style = window.getComputedStyle(target);
+      const margin = Number.parseFloat(style.scrollMarginTop || "96");
+      const offset = Number.isFinite(margin) && margin >= 0 ? margin : 96;
+      const top = Math.max(
+        0,
+        window.scrollY + target.getBoundingClientRect().top - offset
+      );
+      if (window.__pohviiLenis) {
+        window.__pohviiLenis.scrollTo(top, { duration: 1.0 });
+      } else {
+        window.scrollTo({ top });
+      }
+    });
+  </script>
+</BaseLayout>

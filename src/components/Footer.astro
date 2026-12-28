@@ -1,0 +1,184 @@
+---
+import { getAllTags } from "@/lib/blog";
+import { getDictionary, type SupportedLang } from "@/lib/i18n";
+
+export interface Props {
+  lang: SupportedLang;
+}
+
+const { lang } = Astro.props;
+const dict = getDictionary(lang);
+const allTags = await getAllTags(lang);
+const featuredTags = allTags.slice(0, 4);
+
+const copy =
+  lang === "zh"
+    ? {
+        colophon:
+          "一份持续整理的工程记录，围绕架构取舍、基础设施实践与中英文技术写作。",
+        topicsHeading: "主题索引",
+        allTopics: `浏览全部 ${allTags.length} 个主题 →`,
+        navHeading: "站点导航",
+        elsewhereHeading: "其他渠道",
+        rss: "RSS 订阅",
+      }
+    : {
+        colophon:
+          "A quiet working record of architecture decisions, infrastructure operations, and practical software engineering in English and Chinese.",
+        topicsHeading: "Topics",
+        allTopics: `Browse all ${allTags.length} topics →`,
+        navHeading: "Navigation",
+        elsewhereHeading: "Elsewhere",
+        rss: "RSS Feed",
+      };
+---
+
+<footer class="border-t border-border bg-canvas">
+  <div class="mx-auto w-full max-w-[1120px] px-5 pt-16 pb-12 md:px-8">
+    <div class="flex flex-col justify-between gap-12 lg:flex-row lg:gap-16">
+      <div class="max-w-[420px] space-y-4">
+        <a
+          href={`/${lang}/`}
+          class="inline-flex items-center gap-3 text-ink no-underline"
+        >
+          <img
+            src="/android-chrome-192x192.png"
+            alt={dict.Header.name}
+            width="28"
+            height="28"
+            class="size-7 rounded-full object-cover"
+          />
+          <span class="text-[18px] leading-6 font-semibold tracking-[-0.02em]">
+            {dict.Header.name}
+          </span>
+        </a>
+        <p class="text-sm leading-relaxed text-ink-secondary">
+          {copy.colophon}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:gap-14">
+        <div class="space-y-3">
+          <h3 class="text-sm font-medium text-ink">{copy.topicsHeading}</h3>
+          <ul class="space-y-2 text-sm">
+            {
+              featuredTags.map((tag) => (
+                <li>
+                  <a
+                    href={`/${lang}/tag/${encodeURIComponent(tag.slug)}/`}
+                    class="text-ink-secondary no-underline transition-colors duration-150 hover:text-accent-text"
+                  >
+                    #{tag.name}
+                  </a>
+                </li>
+              ))
+            }
+            <li class="pt-1">
+              <a
+                href={`/${lang}/tag/`}
+                class="whitespace-nowrap font-medium text-accent-text no-underline transition-opacity duration-150 hover:opacity-80"
+              >
+                {copy.allTopics}
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-sm font-medium text-ink">{copy.navHeading}</h3>
+          <ul class="space-y-2 text-sm">
+            <li>
+              <a
+                href={`/${lang}/`}
+                class="text-ink-secondary no-underline transition-colors duration-150 hover:text-ink"
+              >
+                {dict.Navigation.home}
+              </a>
+            </li>
+            <li>
+              <a
+                href={`/${lang}/blog/`}
+                class="text-ink-secondary no-underline transition-colors duration-150 hover:text-ink"
+              >
+                {dict.Navigation.blog}
+              </a>
+            </li>
+            <li>
+              <a
+                href={`/${lang}/about/`}
+                class="text-ink-secondary no-underline transition-colors duration-150 hover:text-ink"
+              >
+                {dict.Navigation.about}
+              </a>
+            </li>
+            <li>
+              <a
+                href={`/${lang}/contact/`}
+                class="text-ink-secondary no-underline transition-colors duration-150 hover:text-ink"
+              >
+                {dict.Navigation.contact}
+              </a>
+            </li>
+            <li>
+              <a
+                href="/rss.xml"
+                class="text-ink-secondary no-underline transition-colors duration-150 hover:text-ink"
+              >
+                {copy.rss}
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-sm font-medium text-ink">{copy.elsewhereHeading}</h3>
+          <ul class="space-y-2 text-sm">
+            <li>
+              <a
+                href="https://github.com/pOH7"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-ink-secondary no-underline transition-colors duration-150 hover:text-ink"
+              >
+                GitHub ↗
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://x.com/pOHVII"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-ink-secondary no-underline transition-colors duration-150 hover:text-ink"
+              >
+                X ↗
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.linkedin.com/in/léon-zhang/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-ink-secondary no-underline transition-colors duration-150 hover:text-ink"
+              >
+                LinkedIn ↗
+              </a>
+            </li>
+            <li>
+              <a
+                href="mailto:pOHVII@gmail.com"
+                class="font-mono text-ink-secondary no-underline transition-colors duration-150 hover:text-ink"
+              >
+                pOHVII@gmail.com
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-col justify-between gap-2 border-t border-border pt-6 text-sm text-ink-muted sm:flex-row sm:items-center">
+      <p>© 2026 Léon Zhang · www.pohvii.cloud</p>
+      <p class="font-mono">pOH 7 · Neutral Equilibrium</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,15 @@
+---
+const { href = "", target, rel, ...rest } = Astro.props as {
+  href?: string;
+  target?: string;
+  rel?: string;
+  [key: string]: unknown;
+};
+
+const isExternal = /^https?:\/\//.test(href);
+const finalTarget = target ?? (isExternal ? "_blank" : undefined);
+const finalRel =
+  finalTarget === "_blank" ? (rel ?? "noopener noreferrer") : rel;
+---
+
+<a href={href} target={finalTarget} rel={finalRel} {...rest}><slot /></a>

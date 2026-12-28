@@ -1,0 +1,11 @@
+---
+import CodeDiff from "./CodeDiff";
+
+export interface Props {
+  patch: string;
+}
+
+const { patch } = Astro.props;
+---
+
+<CodeDiff client:load patch={patch} />

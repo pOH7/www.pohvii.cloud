@@ -1,0 +1,215 @@
+---
+export interface TocHeading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+export interface Props {
+  headings: TocHeading[];
+  lang: "en" | "zh";
+}
+
+const { headings, lang } = Astro.props;
+const tocItems = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
+const label = lang === "zh" ? "本页目录" : "On this page";
+const closeLabel = lang === "zh" ? "关闭" : "Close";
+---
+
+{
+  tocItems.length > 0 && (
+    <>
+      <aside
+        aria-label={label}
+        class="sticky top-24 hidden max-h-[calc(100vh-8rem)] w-[240px] shrink-0 self-start overflow-y-auto overscroll-contain lg:block"
+      >
+        <div class="space-y-4">
+          <h3 class="text-sm font-medium text-ink">{label}</h3>
+          <nav class="space-y-0.5 border-l border-border">
+            {tocItems.map((item) => (
+              <button
+                type="button"
+                data-toc-item
+                data-id={item.slug}
+                class:list={[
+                  "-ml-px block w-full cursor-pointer border-l-2 border-l-transparent py-1.5 pr-2 text-left text-sm leading-snug text-ink-muted transition-colors duration-150 hover:text-ink data-[active=true]:border-l-accent-text data-[active=true]:bg-accent-subtle data-[active=true]:font-medium data-[active=true]:text-ink",
+                  item.depth === 4
+                    ? "pl-7"
+                    : item.depth === 3
+                      ? "pl-5"
+                      : "pl-4",
+                ]}
+              >
+                {item.text}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </aside>
+
+      <div class="fixed right-6 bottom-20 z-30 lg:hidden">
+        <button
+          type="button"
+          data-mobile-toc-open
+          aria-label="Open table of contents"
+          aria-controls="mobile-toc-sheet"
+          aria-expanded="false"
+          class="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-border-strong bg-surface px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-elevated"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            class="size-[18px]"
+          >
+            <path
+              d="M8 6H20M8 12H20M8 18H16M4 6H4.01M4 12H4.01M4 18H4.01"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span>{label}</span>
+        </button>
+      </div>
+
+      <div
+        id="mobile-toc-sheet"
+        data-mobile-toc-sheet
+        hidden
+        class="fixed inset-0 z-50 lg:hidden"
+      >
+        <button
+          type="button"
+          data-mobile-toc-close
+          aria-label="Close table of contents"
+          class="fixed inset-0 bg-black/55 backdrop-blur-xs"
+        />
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={label}
+          class="fixed inset-x-0 bottom-0 max-h-[78vh] overflow-y-auto overscroll-contain rounded-t-2xl border-t border-border-strong bg-surface px-6 pt-5 pb-8"
+        >
+          <div class="mb-4 flex items-center justify-between">
+            <h3 class="text-base font-semibold text-ink">{label}</h3>
+            <button
+              type="button"
+              data-mobile-toc-close
+              class="cursor-pointer text-sm font-medium text-ink-secondary hover:text-ink"
+            >
+              {closeLabel}
+            </button>
+          </div>
+
+          <nav class="space-y-1">
+            {tocItems.map((item) => (
+              <button
+                type="button"
+                data-toc-item
+                data-mobile-toc-item
+                data-id={item.slug}
+                class:list={[
+                  "block w-full cursor-pointer rounded-md py-2.5 pr-3 text-left text-base text-ink-secondary transition-colors duration-150 hover:bg-elevated hover:text-ink data-[active=true]:bg-accent-subtle data-[active=true]:font-medium data-[active=true]:text-accent-text",
+                  item.depth === 4
+                    ? "pl-9"
+                    : item.depth === 3
+                      ? "pl-6"
+                      : "pl-3",
+                ]}
+              >
+                {item.text}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </div>
+    </>
+  )
+}
+
+<script>
+  const tocButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>("[data-toc-item]")
+  );
+  const mobileSheet = document.querySelector<HTMLElement>(
+    "[data-mobile-toc-sheet]"
+  );
+  const openBtn = document.querySelector<HTMLButtonElement>(
+    "[data-mobile-toc-open]"
+  );
+  const closeBtns = document.querySelectorAll<HTMLButtonElement>(
+    "[data-mobile-toc-close]"
+  );
+
+  const setSheetOpen = (open: boolean) => {
+    if (!mobileSheet) return;
+    mobileSheet.hidden = !open;
+    openBtn?.setAttribute("aria-expanded", String(open));
+  };
+
+  openBtn?.addEventListener("click", () => setSheetOpen(true));
+  closeBtns.forEach((btn) =>
+    btn.addEventListener("click", () => setSheetOpen(false))
+  );
+
+  const scrollToHeading = (id: string) => {
+    const target = document.getElementById(id);
+    if (!target) return;
+    const style = window.getComputedStyle(target);
+    const margin = Number.parseFloat(style.scrollMarginTop || "96");
+    const offset = Number.isFinite(margin) && margin >= 0 ? margin : 96;
+    const top = Math.max(
+      0,
+      window.scrollY + target.getBoundingClientRect().top - offset
+    );
+
+    if (window.__pohviiLenis) {
+      window.__pohviiLenis.scrollTo(top, { duration: 1.0 });
+    } else {
+      window.scrollTo({ top });
+    }
+  };
+
+  tocButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.id;
+      if (id) scrollToHeading(id);
+      if (btn.hasAttribute("data-mobile-toc-item")) setSheetOpen(false);
+    });
+  });
+
+  const headingIds = Array.from(
+    new Set(tocButtons.map((btn) => btn.dataset.id).filter(Boolean) as string[])
+  );
+  const headingEls = headingIds
+    .map((id) => document.getElementById(id))
+    .filter((el): el is HTMLElement => Boolean(el));
+
+  const updateActive = () => {
+    if (headingEls.length === 0) return;
+    let activeId = headingEls[0].id;
+    const threshold = 132;
+    for (const el of headingEls) {
+      if (el.getBoundingClientRect().top <= threshold) {
+        activeId = el.id;
+      } else {
+        break;
+      }
+    }
+    tocButtons.forEach((btn) => {
+      const isCurrent = btn.dataset.id === activeId;
+      btn.dataset.active = isCurrent ? "true" : "false";
+      if (isCurrent) {
+        btn.setAttribute("aria-current", "true");
+      } else {
+        btn.removeAttribute("aria-current");
+      }
+    });
+  };
+
+  if (headingEls.length > 0) {
+    window.addEventListener("scroll", updateActive, { passive: true });
+    updateActive();
+  }
+</script>

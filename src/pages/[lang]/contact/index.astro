@@ -1,0 +1,232 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { supportedLangs, type SupportedLang } from "@/lib/i18n";
+
+export function getStaticPaths() {
+  return supportedLangs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as SupportedLang;
+
+const channels = [
+  {
+    key: "mail" as const,
+    label: lang === "zh" ? "邮箱" : "Email",
+    handle: "pOHVII@gmail.com",
+    href: "mailto:pOHVII@gmail.com",
+    external: false,
+  },
+  {
+    key: "github" as const,
+    label: "GitHub",
+    handle: "github.com/pOH7",
+    href: "https://github.com/pOH7",
+    external: true,
+  },
+  {
+    key: "x" as const,
+    label: "X",
+    handle: "x.com/pOHVII",
+    href: "https://x.com/pOHVII",
+    external: true,
+  },
+  {
+    key: "linkedin" as const,
+    label: "LinkedIn",
+    handle: "linkedin.com/in/léon-zhang/",
+    href: "https://www.linkedin.com/in/léon-zhang/",
+    external: true,
+  },
+];
+
+const page =
+  lang === "zh"
+    ? {
+        title: "联系",
+        metaTitle: "联系 | Léon Zhang",
+        description:
+          "如果你想就文章反馈、合作想法或项目问题联系 Léon Zhang，可以从这里开始。",
+        heading: "欢迎直接交流。",
+        intro:
+          "最快的方式是发邮件。我也在 GitHub、X 和 LinkedIn 上保留了公开资料，方便轻量沟通和后续联系。",
+        sendTitle: "可以发送什么",
+        sendItems: [
+          "对文章的反馈。",
+          "关于站点或某篇内容的技术问题。",
+          "合作或咨询类需求。",
+        ],
+        channelsTitle: "可以找到我的地方",
+        cta: "发送邮件",
+      }
+    : {
+        title: "Contact",
+        metaTitle: "Contact | Léon Zhang",
+        description:
+          "Reach out to Léon Zhang for article feedback, collaboration ideas, or project questions.",
+        heading: "Start a conversation.",
+        intro:
+          "The fastest way to reach me is email. I also keep public profiles on GitHub, X, and LinkedIn for lightweight updates and follow-up conversations.",
+        sendTitle: "What to send",
+        sendItems: [
+          "Feedback on a blog post.",
+          "A technical question about the site or a post.",
+          "A collaboration or consulting inquiry.",
+        ],
+        channelsTitle: "Where to find me",
+        cta: "Send email",
+      };
+---
+
+<BaseLayout
+  lang={lang}
+  title={page.metaTitle}
+  description={page.description}
+  canonicalPath={`/${lang}/contact/`}
+  activeNav="contact"
+  alternates={{ en: "/en/contact/", zh: "/zh/contact/" }}
+>
+  <div class="mx-auto w-full max-w-[1120px] px-5 pt-12 pb-24 md:px-8 md:pt-14">
+    <header class="space-y-5 pb-14">
+      <h1 class="text-[34px] leading-tight font-semibold tracking-[-0.025em] text-ink md:text-[48px] md:leading-[1.12] md:tracking-[-0.03em]">
+        {page.title}
+      </h1>
+      <p class="text-2xl leading-snug font-semibold tracking-[-0.02em] text-ink">
+        {page.heading}
+      </p>
+      <p class="max-w-[62ch] text-base leading-[1.7] text-ink-secondary">
+        {page.intro}
+      </p>
+    </header>
+
+    <div class="grid gap-14 border-t border-border pt-12 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:gap-20">
+      <article class="space-y-6">
+        <h2 class="text-2xl leading-snug font-semibold tracking-[-0.02em] text-ink">
+          {page.sendTitle}
+        </h2>
+        <ul class="space-y-3.5 text-base leading-[1.7] text-ink-secondary">
+          {page.sendItems.map((item) => <li>{item}</li>)}
+        </ul>
+        <div class="pt-2">
+          <a
+            href="mailto:pOHVII@gmail.com"
+            class="inline-flex items-center gap-2.5 rounded-md bg-accent px-5 py-3 text-base font-medium text-accent-on-fill no-underline transition-opacity duration-150 hover:opacity-90"
+          >
+            <span>{page.cta}</span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              class="size-[18px]"
+            >
+              <path
+                d="M5 12H19M19 12L13 6M19 12L13 18"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+        </div>
+      </article>
+
+      <article class="space-y-5">
+        <h2 class="text-2xl leading-snug font-semibold tracking-[-0.02em] text-ink">
+          {page.channelsTitle}
+        </h2>
+
+        <div class="divide-y divide-border border-y border-border">
+          {
+            channels.map((channel) => (
+              <a
+                href={channel.href}
+                target={channel.external ? "_blank" : undefined}
+                rel={channel.external ? "noopener noreferrer" : undefined}
+                class="group flex items-center justify-between gap-4 py-5 no-underline transition-colors duration-150"
+              >
+                <div class="flex min-w-0 items-center gap-4">
+                  <span
+                    aria-hidden="true"
+                    class="inline-flex size-5 shrink-0 items-center justify-center text-ink"
+                  >
+                    {channel.key === "mail" && (
+                      <svg viewBox="0 0 24 24" fill="none" class="size-[18px]">
+                        <rect
+                          x="3"
+                          y="5"
+                          width="18"
+                          height="14"
+                          rx="2"
+                          stroke="currentColor"
+                          stroke-width="1.75"
+                        />
+                        <path
+                          d="M3 7L12 13L21 7"
+                          stroke="currentColor"
+                          stroke-width="1.75"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    )}
+                    {channel.key === "github" && (
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        class="size-[18px]"
+                      >
+                        <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+                      </svg>
+                    )}
+                    {channel.key === "x" && (
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        class="size-[18px]"
+                      >
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                      </svg>
+                    )}
+                    {channel.key === "linkedin" && (
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        class="size-[18px]"
+                      >
+                        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                      </svg>
+                    )}
+                  </span>
+
+                  <div class="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4">
+                    <span class="text-base font-semibold text-ink transition-colors duration-150 group-hover:text-accent-text sm:w-28">
+                      {channel.label}
+                    </span>
+                    <span class="truncate font-mono text-sm text-ink-secondary">
+                      {channel.handle}
+                    </span>
+                  </div>
+                </div>
+
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  class="size-[18px] shrink-0 text-ink-muted transition-colors duration-150 group-hover:text-accent-text"
+                >
+                  <path
+                    d="M7 17L17 7M17 7H8M17 7V16"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
+            ))
+          }
+        </div>
+      </article>
+    </div>
+  </div>
+</BaseLayout>

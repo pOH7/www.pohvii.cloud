@@ -13,18 +13,17 @@
   "proseWrap": "preserve",
   "sortImports": {},
   "sortTailwindcss": {
-    "stylesheet": "./app/globals.css",
-    "functions": ["cn", "clsx", "cva"]
+    "stylesheet": "./src/styles/global.css",
+    "functions": ["cn", "clsx"]
   },
   "ignorePatterns": [
     "node_modules/**",
-    ".next/**",
-    "out/**",
-    "build/**",
-    "output/**",
+    ".astro/**",
+    "dist/**",
+    "bundled-static/**",
     "playwright-report/**",
     "test-results/**",
-    "next-env.d.ts",
+    "public/**",
     "package-lock.json",
     "pnpm-lock.yaml",
     "yarn.lock"

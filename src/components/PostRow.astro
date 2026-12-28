@@ -1,0 +1,106 @@
+---
+import type { BlogPost } from "@/lib/blog";
+import { toTagSlug } from "@/lib/tag-slug";
+
+export interface Props {
+  post: BlogPost;
+  index?: number;
+}
+
+const { post, index = 0 } = Astro.props;
+const postHref = `/${post.lang}/blog/${post.slug}/`;
+const shownTags = post.tags.slice(0, 5);
+---
+
+<article
+  data-index={index}
+  class="group border-t border-border py-7 transition-colors duration-150"
+>
+  <div class="flex flex-col gap-3 md:flex-row md:items-start md:gap-10">
+    <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 md:w-[168px] md:flex-col md:items-start md:pt-1">
+      <time
+        datetime={post.isoDate}
+        class="font-mono text-sm tabular-nums text-ink-secondary"
+      >
+        {post.updatedLabel ?? post.isoDate}
+      </time>
+      <span class="text-sm text-ink-muted">
+        {post.readTime} · {post.category}
+      </span>
+    </div>
+
+    <div class="flex min-w-0 flex-1 flex-col gap-3">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+        {
+          post.image && (
+            <a
+              href={postHref}
+              class="block shrink-0 overflow-hidden rounded-md border border-border sm:w-36"
+            >
+              <img
+                src={post.image}
+                alt={post.title}
+                loading="lazy"
+                class="aspect-video w-full object-cover sm:aspect-square"
+              />
+            </a>
+          )
+        }
+
+        <div class="min-w-0 flex-1 space-y-2.5">
+          <h2 class="text-2xl leading-snug font-semibold tracking-[-0.02em] text-ink">
+            <a
+              href={postHref}
+              class="text-inherit no-underline transition-colors duration-150 group-hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
+            >
+              {post.title}
+            </a>
+          </h2>
+
+          {
+            post.description && (
+              <p class="line-clamp-2 max-w-[65ch] text-base leading-relaxed text-ink-secondary">
+                {post.description}
+              </p>
+            )
+          }
+
+          {
+            shownTags.length > 0 && (
+              <div class="flex flex-wrap gap-x-4 gap-y-1 pt-1 font-mono text-sm text-ink-muted">
+                {shownTags.map((tag) => (
+                  <a
+                    href={`/${post.lang}/tag/${encodeURIComponent(toTagSlug(tag))}/`}
+                    class="text-inherit no-underline transition-colors duration-150 hover:text-ink"
+                  >
+                    #{tag}
+                  </a>
+                ))}
+              </div>
+            )
+          }
+        </div>
+      </div>
+    </div>
+
+    <span
+      aria-hidden="true"
+      class="hidden shrink-0 pt-1.5 text-ink-muted transition-colors duration-150 group-hover:text-accent-text md:inline-flex"
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        class="size-[18px]"
+      >
+        <path
+          d="M7 17L17 7M17 7H8M17 7V16"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </span>
+  </div>
+</article>

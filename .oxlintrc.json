@@ -1,11 +1,10 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "react", "jsx-a11y", "nextjs"],
+  "plugins": ["typescript", "react", "jsx-a11y"],
   "categories": {
     "correctness": "error"
   },
   "rules": {
-    "nextjs/no-img-element": "warn",
     "no-console": ["warn", { "allow": ["warn", "error"] }],
     "prefer-const": "error",
     "no-unused-vars": [
@@ -21,11 +20,6 @@
     "typescript/consistent-type-imports": "error",
     "typescript/no-unnecessary-condition": "warn"
   },
-  "settings": {
-    "next": {
-      "rootDir": ["."]
-    }
-  },
   "env": {
     "builtin": true,
     "browser": true,
@@ -33,13 +27,11 @@
   },
   "ignorePatterns": [
     "node_modules/**",
-    ".next/**",
-    "out/**",
-    "build/**",
-    "output/**",
+    ".astro/**",
+    "dist/**",
+    "bundled-static/**",
     "playwright-report/**",
     "test-results/**",
-    "next-env.d.ts",
     "public/**",
     "**/*.config.*",
     "package-lock.json",

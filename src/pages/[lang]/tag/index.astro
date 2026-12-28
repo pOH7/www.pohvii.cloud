@@ -1,0 +1,115 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import {
+  getAllTags,
+  getPostsByLang,
+  groupTagsIntoClusters,
+} from "@/lib/blog";
+import { supportedLangs, type SupportedLang } from "@/lib/i18n";
+
+export function getStaticPaths() {
+  return supportedLangs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as SupportedLang;
+const [posts, tags] = await Promise.all([
+  getPostsByLang(lang),
+  getAllTags(lang),
+]);
+const clusters = groupTagsIntoClusters(tags);
+
+const copy =
+  lang === "zh"
+    ? {
+        title: "主题",
+        metaTitle: "所有主题 | Léon Zhang",
+        metaDesc: "按工程领域浏览全部文章主题与标签索引。",
+        summary: `共 ${tags.length} 个主题，覆盖 ${posts.length} 篇文章`,
+        intro:
+          "按工程领域整理的 #标签 目录，方便直接定位系统架构、Web 开发或自动化工具相关记录。",
+      }
+    : {
+        title: "Topics",
+        metaTitle: "All Tags | Léon Zhang",
+        metaDesc:
+          "Browse all topics and categories. Discover articles organized by tags and explore content that interests you.",
+        summary: `${tags.length} topics across ${posts.length} articles`,
+        intro:
+          "Every #tag indexed across the site, grouped by engineering domain so you can navigate directly to systems, web, or tooling notes.",
+      };
+---
+
+<BaseLayout
+  lang={lang}
+  title={copy.metaTitle}
+  description={copy.metaDesc}
+  canonicalPath={`/${lang}/tag/`}
+  activeNav="blog"
+  ogImage="/og-blog.svg"
+  twitterImage="/twitter-blog.svg"
+  alternates={{ en: "/en/tag/", zh: "/zh/tag/" }}
+>
+  <section class="mx-auto w-full max-w-[1120px] px-5 pt-12 pb-24 md:px-8 md:pt-14">
+    <header class="space-y-5 pb-14">
+      <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2">
+        <h1 class="text-[34px] leading-tight font-semibold tracking-[-0.025em] text-ink md:text-[48px] md:leading-[1.12] md:tracking-[-0.03em]">
+          {copy.title}
+        </h1>
+        <p class="font-mono text-sm tabular-nums text-ink-muted">
+          {copy.summary}
+        </p>
+      </div>
+      <p class="max-w-[65ch] text-base leading-[1.7] text-ink-secondary">
+        {copy.intro}
+      </p>
+    </header>
+
+    <div class="grid gap-14 md:grid-cols-2 md:gap-x-16 md:gap-y-16">
+      {
+        clusters.map((cluster) => {
+          const topTags = cluster.tags.slice(0, 5);
+          const restTags = cluster.tags.slice(5);
+          return (
+            <section class="border-t border-border-strong pt-5">
+              <h2 class="mb-5 text-2xl leading-snug font-semibold tracking-[-0.02em] text-ink">
+                {cluster.title[lang]}
+              </h2>
+
+              <ul class="divide-y divide-border border-b border-border">
+                {topTags.map((tag) => (
+                  <li>
+                    <a
+                      href={`/${lang}/tag/${encodeURIComponent(tag.slug)}/`}
+                      class="group flex items-center justify-between py-3 no-underline"
+                    >
+                      <span class="text-base font-medium text-ink transition-colors duration-150 group-hover:text-accent-text">
+                        #{tag.name}
+                      </span>
+                      <span class="font-mono text-sm tabular-nums text-ink-muted transition-colors duration-150 group-hover:text-accent-text">
+                        {tag.count}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+
+              {restTags.length > 0 && (
+                <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 font-mono text-sm leading-relaxed text-ink-secondary">
+                  {restTags.map((tag) => (
+                    <a
+                      href={`/${lang}/tag/${encodeURIComponent(tag.slug)}/`}
+                      class="text-inherit no-underline transition-colors duration-150 hover:text-accent-text"
+                    >
+                      #{tag.name}{" "}
+                      <span class="text-ink-muted">({tag.count})</span>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </section>
+          );
+        })
+      }
+    </div>
+  </section>
+</BaseLayout>

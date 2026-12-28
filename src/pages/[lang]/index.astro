@@ -1,0 +1,278 @@
+---
+import PostRow from "@/components/PostRow.astro";
+import UploadArchitectureSvg from "@/components/UploadArchitectureSvg.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getPostsByLang } from "@/lib/blog";
+import { SITE_URL, supportedLangs, type SupportedLang } from "@/lib/i18n";
+import { toTagSlug } from "@/lib/tag-slug";
+
+export function getStaticPaths() {
+  return supportedLangs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as SupportedLang;
+const allPosts = await getPostsByLang(lang);
+
+const featuredPost =
+  lang === "en"
+    ? (allPosts.find((p) => p.id === "97edd890") ?? allPosts[0])
+    : undefined;
+const recentPosts = featuredPost
+  ? allPosts.filter((p) => p.slug !== featuredPost.slug).slice(0, 3)
+  : allPosts.slice(0, 3);
+
+const content =
+  lang === "zh"
+    ? {
+        metaTitle: "张磊 | Léon Zhang",
+        metaDescription:
+          "张磊的个人站点，记录关于清晰系统、耐久决策，以及将写作视为工程一部分的实践。",
+        heroTitle: "我更在意系统在第一次上线之后，是否仍然容易理解和修改。",
+        heroIntro:
+          "我是软件工程师，偏爱清晰的结构、经得住变化的决策，以及在实现细节变化后仍然有效的技术文档。",
+        heroCta: "阅读技术文章",
+        writingTitle: "精选记录",
+        writingDesc: "围绕 Java、JVM、Spring 与系统架构的工程笔记与实战复盘。",
+        writingAll: `浏览全部 ${allPosts.length} 篇文章 →`,
+        principlesTitle: "反复验证的工程前提",
+        principles: [
+          {
+            title: "清晰胜过表演",
+            body: "我更信任那些能自我解释的系统。好的实现应该允许后续修改，而不是把每次调整都变成一次抢修。",
+          },
+          {
+            title: "耐久胜过噪音",
+            body: "比起追逐很快过时的新鲜感，我更关心系统在版本变化之后是否仍然可读、可维护、可推理。",
+          },
+          {
+            title: "写作也是工程的一部分",
+            body: "笔记、图示和复盘并不是附属品。若一件事无法被准确说明，通常意味着我对它的理解还不够扎实。",
+          },
+        ],
+        colophonTitle: "这里更像一份持续整理的工作记录。",
+        colophonBody:
+          "大多数内容都来自实际工程中的判断与复盘：架构取舍、实现细节，以及那些付出过成本之后更值得写下来的经验。目的不是显得忙碌，而是让工作本身变得更清楚。",
+        colophonLink: "了解更多关于我的工作方式 →",
+      }
+    : {
+        metaTitle: "Léon Zhang",
+        metaDescription:
+          "Personal site of Léon Zhang, a software engineer writing about clear systems, durable decisions, and documentation as part of engineering.",
+        heroTitle:
+          "I build systems that stay understandable after the first launch.",
+        heroIntro:
+          "Software engineer focused on durable architecture, Kubernetes operations, and technical writing that remains useful after implementation details change.",
+        heroCta: "Read the essays",
+        writingTitle: "Selected writing",
+        writingDesc:
+          "Architecture notes, production postmortems, and systems writing from active engineering work.",
+        writingAll: `Browse all ${allPosts.length} articles →`,
+        principlesTitle: "Working assumptions behind the software",
+        principles: [
+          {
+            title: "Clarity over theatre",
+            body: "I trust systems that explain themselves. The best implementations leave room for change without turning every revision into a rescue mission.",
+          },
+          {
+            title: "Durability over noise",
+            body: "I would rather keep a system legible across versions than chase novelty that expires after a release cycle. Useful software should stay calm under pressure.",
+          },
+          {
+            title: "Writing as engineering",
+            body: "Notes, diagrams, and postmortems are part of the build. If I cannot explain how something works, I usually do not understand it well enough yet.",
+          },
+        ],
+        colophonTitle: "This is a quiet record of how I work.",
+        colophonBody:
+          "Most of what lives here starts as practical engineering: architecture decisions, implementation details, and lessons that were expensive enough to be worth writing down. The goal is not to look busy. It is to leave the work clearer than I found it.",
+        colophonLink: "More about how I work →",
+      };
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Léon Zhang",
+  jobTitle: "Software Engineer",
+  description: content.metaDescription,
+  url: SITE_URL,
+  knowsAbout: [
+    "Java",
+    "Spring Boot",
+    "React",
+    "Astro",
+    "TypeScript",
+    "Kubernetes",
+    "Software Architecture",
+  ],
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={content.metaTitle}
+  description={content.metaDescription}
+  canonicalPath={`/${lang}/`}
+  activeNav="home"
+  alternates={{ en: "/en/", zh: "/zh/" }}
+  jsonLd={jsonLd}
+>
+  <section class="mx-auto w-full max-w-[1120px] px-5 pt-14 pb-16 md:px-8 md:pt-20 md:pb-20">
+    <div class="space-y-7">
+      <h1
+        class:list={[
+          "max-w-[1040px] font-semibold text-balance text-ink",
+          lang === "zh"
+            ? "text-[36px] leading-[1.22] tracking-[-0.02em] md:text-[56px] md:leading-[1.22]"
+            : "text-[40px] leading-[1.1] tracking-[-0.03em] md:text-[64px] md:leading-[1.06] md:tracking-[-0.035em]",
+        ]}
+      >
+        {content.heroTitle}
+      </h1>
+
+      <p class="max-w-[62ch] text-base leading-[1.7] text-ink-secondary">
+        {content.heroIntro}
+      </p>
+
+      <div>
+        <a
+          href={`/${lang}/blog/`}
+          class="inline-flex items-center gap-2.5 rounded-md bg-accent px-5 py-3 text-base font-medium text-accent-on-fill no-underline transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
+        >
+          <span>{content.heroCta}</span>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            class="size-[18px]"
+          >
+            <path
+              d="M5 12H19M19 12L13 6M19 12L13 18"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-border">
+    <div class="mx-auto flex w-full max-w-[1120px] flex-col gap-10 px-5 py-14 md:px-8 md:py-20 lg:flex-row lg:gap-16">
+      <div class="space-y-4 lg:w-[240px] lg:shrink-0">
+        <div class="flex items-baseline justify-between gap-4 lg:block lg:space-y-4">
+          <h2 class="text-2xl leading-snug font-semibold tracking-[-0.02em] text-ink">
+            {content.writingTitle}
+          </h2>
+          <p class="hidden text-base leading-relaxed text-ink-secondary lg:block">
+            {content.writingDesc}
+          </p>
+          <a
+            href={`/${lang}/blog/`}
+            class="inline-block text-sm font-medium text-accent-text no-underline transition-opacity duration-150 hover:opacity-80"
+          >
+            {content.writingAll}
+          </a>
+        </div>
+      </div>
+
+      <div class="min-w-0 flex-1">
+        {
+          featuredPost && (
+            <article class="group mb-7 rounded-lg border border-border bg-surface p-5 transition-colors duration-150 hover:border-border-strong md:p-8">
+              <a
+                href={`/${lang}/blog/${featuredPost.slug}/`}
+                class="block no-underline"
+              >
+                <UploadArchitectureSvg class="mb-6" />
+              </a>
+
+              <div class="space-y-3">
+                <h3 class="text-2xl leading-snug font-semibold tracking-[-0.02em] text-ink">
+                  <a
+                    href={`/${lang}/blog/${featuredPost.slug}/`}
+                    class="text-inherit no-underline transition-colors duration-150 group-hover:text-accent-text"
+                  >
+                    {featuredPost.title}
+                  </a>
+                </h3>
+
+                <p class="font-mono text-sm tabular-nums text-ink-muted">
+                  {featuredPost.isoDate} · {featuredPost.readTime} ·{" "}
+                  {featuredPost.category}
+                </p>
+
+                <p class="max-w-[65ch] text-base leading-relaxed text-ink-secondary">
+                  {featuredPost.description}
+                </p>
+
+                <div class="flex flex-wrap gap-x-4 gap-y-1 pt-1 font-mono text-sm text-ink-muted">
+                  {featuredPost.tags.slice(0, 5).map((tag) => (
+                    <a
+                      href={`/${lang}/tag/${encodeURIComponent(toTagSlug(tag))}/`}
+                      class="text-inherit no-underline transition-colors duration-150 hover:text-ink"
+                    >
+                      #{tag}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </article>
+          )
+        }
+
+        <div>
+          {
+            recentPosts.map((post, index) => (
+              <PostRow post={post} index={index} />
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-y border-border bg-surface">
+    <div class="mx-auto w-full max-w-[1120px] space-y-12 px-5 py-16 md:px-8 md:py-22">
+      <h2 class="text-2xl leading-snug font-semibold tracking-[-0.02em] text-ink">
+        {content.principlesTitle}
+      </h2>
+
+      <div class="grid gap-10 md:grid-cols-3 md:gap-12">
+        {
+          content.principles.map((item) => (
+            <article class="space-y-4 border-t border-border-strong pt-5">
+              <div aria-hidden="true" class="h-[2px] w-7 bg-accent-text" />
+              <h3 class="text-base font-semibold tracking-[-0.01em] text-ink">
+                {item.title}
+              </h3>
+              <p class="text-base leading-[1.7] text-ink-secondary">
+                {item.body}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto w-full max-w-[1120px] px-5 py-16 md:px-8 md:py-22">
+    <div class="flex flex-col gap-6 lg:flex-row lg:gap-16">
+      <h2 class="text-2xl leading-snug font-semibold tracking-[-0.02em] text-ink lg:w-[280px] lg:shrink-0">
+        {content.colophonTitle}
+      </h2>
+      <div class="max-w-[62ch] space-y-5">
+        <p class="text-base leading-[1.7] text-ink-secondary">
+          {content.colophonBody}
+        </p>
+        <a
+          href={`/${lang}/about/`}
+          class="inline-block text-sm font-medium text-accent-text no-underline transition-opacity duration-150 hover:opacity-80"
+        >
+          {content.colophonLink}
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

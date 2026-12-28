@@ -1,0 +1,113 @@
+---
+import BlogSearch, { type SearchablePost } from "@/components/BlogSearch";
+import Pagination from "@/components/Pagination.astro";
+import PostRow from "@/components/PostRow.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { BLOG_POSTS_PER_PAGE, getAllTags, getPostsByLang } from "@/lib/blog";
+import { supportedLangs, type SupportedLang } from "@/lib/i18n";
+
+export async function getStaticPaths() {
+  const paths: Array<{
+    params: { lang: SupportedLang; pageNumber: string };
+  }> = [];
+
+  for (const lang of supportedLangs) {
+    const posts = await getPostsByLang(lang);
+    const totalPages = Math.ceil(posts.length / BLOG_POSTS_PER_PAGE);
+    for (let page = 2; page <= totalPages; page += 1) {
+      paths.push({ params: { lang, pageNumber: String(page) } });
+    }
+  }
+
+  return paths;
+}
+
+const lang = Astro.params.lang as SupportedLang;
+const currentPage = Number.parseInt(Astro.params.pageNumber ?? "2", 10);
+const posts = await getPostsByLang(lang);
+const tags = await getAllTags(lang);
+const totalPages = Math.max(1, Math.ceil(posts.length / BLOG_POSTS_PER_PAGE));
+const startIndex = (currentPage - 1) * BLOG_POSTS_PER_PAGE;
+const visiblePosts = posts.slice(startIndex, startIndex + BLOG_POSTS_PER_PAGE);
+
+const categories = Array.from(new Set(posts.map((p) => p.category))).slice(
+  0,
+  5
+);
+
+const searchablePosts: SearchablePost[] = posts.map((p) => ({
+  slug: p.slug,
+  title: p.title,
+  description: p.description,
+  isoDate: p.isoDate,
+  ...(p.updatedLabel ? { updatedLabel: p.updatedLabel } : {}),
+  readTime: p.readTime,
+  category: p.category,
+  tags: p.tags,
+  image: p.image,
+}));
+
+const rangeStart = startIndex + 1;
+const rangeEnd = startIndex + visiblePosts.length;
+const staticSummary = `Showing ${rangeStart}-${rangeEnd} of ${posts.length} articles`;
+const heading = lang === "zh" ? "博客" : "Blog";
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${heading} - Page ${currentPage} | Léon Zhang`}
+  description={`Blog archive page ${currentPage} by Léon Zhang.`}
+  canonicalPath={`/${lang}/blog/page/${currentPage}/`}
+  activeNav="blog"
+  ogImage="/og-blog.svg"
+  twitterImage="/twitter-blog.svg"
+>
+  <section class="mx-auto w-full max-w-[1120px] px-5 pt-12 pb-20 md:px-8 md:pt-14">
+    <div class="space-y-8 pb-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-baseline gap-4">
+          <h1 class="text-[34px] leading-tight font-semibold tracking-[-0.025em] text-ink md:text-[48px] md:leading-[1.12] md:tracking-[-0.03em]">
+            {heading}
+          </h1>
+          <span class="font-mono text-sm text-ink-muted tabular-nums">
+            {posts.length} {posts.length === 1 ? "article" : "articles"}
+          </span>
+        </div>
+
+        <a
+          href="/rss.xml"
+          class="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-3.5 py-2 text-sm font-medium text-ink no-underline transition-colors duration-150 hover:border-border-strong hover:bg-elevated"
+        >
+          <span>RSS Feed</span>
+        </a>
+      </div>
+
+      <BlogSearch
+        client:load
+        lang={lang}
+        posts={searchablePosts}
+        tags={tags}
+        categories={categories}
+        staticSummary={staticSummary}
+      />
+    </div>
+
+    <div data-blog-static-list>
+      <div>
+        {
+          visiblePosts.map((post, index) => (
+            <PostRow post={post} index={index} />
+          ))
+        }
+      </div>
+
+      <div class="pt-4">
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          basePath={`/${lang}/blog`}
+        />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

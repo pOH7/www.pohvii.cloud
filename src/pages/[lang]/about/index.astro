@@ -1,0 +1,184 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { supportedLangs, type SupportedLang } from "@/lib/i18n";
+
+export function getStaticPaths() {
+  return supportedLangs.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as SupportedLang;
+
+const page =
+  lang === "zh"
+    ? {
+        title: "关于",
+        metaTitle: "关于 | Léon Zhang",
+        description:
+          "了解 Léon Zhang，一名关注 Web 开发、Java、React、TypeScript 和软件工程实践的软件工程师。",
+        heading: "我更关注把软件做清楚，而不是把它包装得很复杂。",
+        intro:
+          "这个站点更像是一份持续更新的工作记录，记录想法、实验和较长篇幅的技术写作。重点始终放在可维护的系统、可读的代码，以及在实现细节变化之后仍然有价值的经验。",
+        careTitle: "我在意的事情",
+        careItems: [
+          "能真正交付的前端和后端工程实践。",
+          "能帮助别人理解决策并更快前进的文档与总结。",
+          "小而快的反馈循环、清晰边界，以及易于维护的代码。",
+        ],
+        focusTitle: "当前关注",
+        focusAreas: [
+          {
+            label: "Web 与前端",
+            stack:
+              "Astro、Next.js、React、TypeScript、MDX、Tailwind CSS、Cloudflare Workers",
+          },
+          {
+            label: "后端与 JVM",
+            stack: "Java、Spring Boot、Node.js、PostgreSQL、对象存储与上传架构",
+          },
+          {
+            label: "基础设施与自托管",
+            stack: "Kubernetes、k3s、FluxCD、Traefik、Proxmox VE、WireGuard、Docker",
+          },
+          {
+            label: "开发工具与自动化",
+            stack: "GitHub Actions、CLI 工作流、Microsoft Graph、技术写作体系",
+          },
+        ],
+        nextTitle: "下一步",
+        nextBody: "如果你对我的文章或某个实现细节有疑问，可以直接联系我。",
+        cta: "联系我",
+      }
+    : {
+        title: "About",
+        metaTitle: "About | Léon Zhang",
+        description:
+          "Learn about Léon Zhang, a software engineer who writes about web development, Java, React, TypeScript, and practical software engineering.",
+        heading: "I build and document software with a bias toward clarity.",
+        intro:
+          "This site is a working record of ideas, experiments, and long-form technical writing. The focus stays on durable systems, readable code, and lessons that remain useful after the implementation details have changed.",
+        careTitle: "What I care about",
+        careItems: [
+          "Practical frontend and backend engineering that ships cleanly.",
+          "Documentation that helps other engineers understand decisions and move faster.",
+          "Small feedback loops, explicit boundaries, and code that stays easy to maintain.",
+        ],
+        focusTitle: "Current focus",
+        focusAreas: [
+          {
+            label: "Web & Frontend",
+            stack:
+              "Astro, Next.js, React, TypeScript, MDX, Tailwind CSS, Cloudflare Workers",
+          },
+          {
+            label: "Backend & JVM",
+            stack:
+              "Java, Spring Boot, Node.js, PostgreSQL, Object Storage Architecture",
+          },
+          {
+            label: "Infrastructure & Self-Hosted",
+            stack:
+              "Kubernetes, k3s, FluxCD, Traefik, Proxmox VE, WireGuard, Docker",
+          },
+          {
+            label: "Developer Tooling & Automation",
+            stack:
+              "GitHub Actions, CLI workflows, Microsoft Graph, Technical Documentation",
+          },
+        ],
+        nextTitle: "Next step",
+        nextBody:
+          "If you have a question about an article, an architecture tradeoff, or a specific implementation detail, reach out directly.",
+        cta: "Get in touch",
+      };
+---
+
+<BaseLayout
+  lang={lang}
+  title={page.metaTitle}
+  description={page.description}
+  canonicalPath={`/${lang}/about/`}
+  activeNav="about"
+  alternates={{ en: "/en/about/", zh: "/zh/about/" }}
+>
+  <div class="mx-auto w-full max-w-[1120px] px-5 pt-12 pb-24 md:px-8 md:pt-14">
+    <header class="space-y-5 pb-16">
+      <h1 class="text-[34px] leading-tight font-semibold tracking-[-0.025em] text-ink md:text-[48px] md:leading-[1.12] md:tracking-[-0.03em]">
+        {page.title}
+      </h1>
+      <p class="max-w-[760px] text-2xl leading-snug font-semibold tracking-[-0.02em] text-ink">
+        {page.heading}
+      </p>
+      <p class="max-w-[65ch] text-base leading-[1.7] text-ink-secondary">
+        {page.intro}
+      </p>
+    </header>
+
+    <section class="flex flex-col gap-8 border-t border-border py-12 lg:flex-row lg:gap-16">
+      <h2 class="text-2xl leading-snug font-semibold tracking-[-0.02em] text-ink lg:w-[280px] lg:shrink-0">
+        {page.careTitle}
+      </h2>
+      <ul class="flex-1 space-y-5">
+        {
+          page.careItems.map((item) => (
+            <li class="flex items-start gap-3.5 text-base leading-[1.7] text-ink-secondary">
+              <span
+                aria-hidden="true"
+                class="mt-2.5 size-1.5 shrink-0 bg-accent-text"
+              />
+              <span>{item}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="flex flex-col gap-8 border-t border-border py-12 lg:flex-row lg:gap-16">
+      <h2 class="text-2xl leading-snug font-semibold tracking-[-0.02em] text-ink lg:w-[280px] lg:shrink-0">
+        {page.focusTitle}
+      </h2>
+      <div class="grid flex-1 gap-8 sm:grid-cols-2 sm:gap-x-12 sm:gap-y-8">
+        {
+          page.focusAreas.map((area) => (
+            <div class="space-y-2">
+              <h3 class="text-base font-semibold text-ink">{area.label}</h3>
+              <p class="text-base leading-[1.7] text-ink-secondary">
+                {area.stack}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-8 border-t border-border pt-12 lg:flex-row lg:gap-16">
+      <h2 class="text-2xl leading-snug font-semibold tracking-[-0.02em] text-ink lg:w-[280px] lg:shrink-0">
+        {page.nextTitle}
+      </h2>
+      <div class="max-w-[560px] space-y-6">
+        <p class="text-base leading-[1.7] text-ink-secondary">
+          {page.nextBody}
+        </p>
+        <a
+          href={`/${lang}/contact/`}
+          class="inline-flex items-center gap-2.5 rounded-md bg-accent px-5 py-3 text-base font-medium text-accent-on-fill no-underline transition-opacity duration-150 hover:opacity-90"
+        >
+          <span>{page.cta}</span>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            class="size-[18px]"
+          >
+            <path
+              d="M5 12H19M19 12L13 6M19 12L13 18"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

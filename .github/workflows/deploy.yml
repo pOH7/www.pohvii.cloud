@@ -38,7 +38,7 @@ jobs:
 
       - uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - name: Install dependencies
@@ -68,7 +68,7 @@ jobs:
           exit "$missing"
 
       - name: Type check
-        run: pnpm exec tsc --noEmit
+        run: pnpm run check
 
       - name: Lint
         run: pnpm run lint
@@ -78,9 +78,6 @@ jobs:
 
       - name: Build static site
         run: pnpm run build
-
-      - name: Prepare static deployment config
-        run: pnpm run prepare:static-deploy
 
       - name: Deploy staging static Worker
         run: pnpm exec wrangler deploy --config wrangler.jsonc --env staging
@@ -107,7 +104,7 @@ jobs:
 
       - uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - name: Install dependencies
@@ -137,7 +134,7 @@ jobs:
           exit "$missing"
 
       - name: Type check
-        run: pnpm exec tsc --noEmit
+        run: pnpm run check
 
       - name: Lint
         run: pnpm run lint
@@ -147,9 +144,6 @@ jobs:
 
       - name: Build static site
         run: pnpm run build
-
-      - name: Prepare static deployment config
-        run: pnpm run prepare:static-deploy
 
       - name: Deploy production static Worker
         run: pnpm exec wrangler deploy --config wrangler.jsonc --env=""

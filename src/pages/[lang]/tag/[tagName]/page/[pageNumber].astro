@@ -1,0 +1,95 @@
+---
+import Pagination from "@/components/Pagination.astro";
+import PostRow from "@/components/PostRow.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import {
+  BLOG_POSTS_PER_PAGE,
+  getAllTags,
+  getPostsByLang,
+  getPostsByTag,
+  type BlogPost,
+  type TagInfo,
+} from "@/lib/blog";
+import { supportedLangs, type SupportedLang } from "@/lib/i18n";
+
+export async function getStaticPaths() {
+  const paths: Array<{
+    params: { lang: SupportedLang; tagName: string; pageNumber: string };
+    props: { tag: TagInfo; taggedPosts: BlogPost[] };
+  }> = [];
+
+  for (const lang of supportedLangs) {
+    const [posts, allTags] = await Promise.all([
+      getPostsByLang(lang),
+      getAllTags(lang),
+    ]);
+
+    for (const tag of allTags) {
+      const taggedPosts = getPostsByTag(posts, tag.slug);
+      const totalPages = Math.ceil(taggedPosts.length / BLOG_POSTS_PER_PAGE);
+      for (let page = 2; page <= totalPages; page += 1) {
+        paths.push({
+          params: { lang, tagName: tag.slug, pageNumber: String(page) },
+          props: { tag, taggedPosts },
+        });
+      }
+    }
+  }
+
+  return paths;
+}
+
+const lang = Astro.params.lang as SupportedLang;
+const currentPage = Number.parseInt(Astro.params.pageNumber ?? "2", 10);
+const { tag, taggedPosts } = Astro.props;
+const totalPages = Math.max(
+  1,
+  Math.ceil(taggedPosts.length / BLOG_POSTS_PER_PAGE)
+);
+const startIndex = (currentPage - 1) * BLOG_POSTS_PER_PAGE;
+const visiblePosts = taggedPosts.slice(
+  startIndex,
+  startIndex + BLOG_POSTS_PER_PAGE
+);
+const encodedSlug = encodeURIComponent(tag.slug);
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${tag.name} - Page ${currentPage} | Léon Zhang`}
+  description={`Page ${currentPage} of articles tagged ${tag.name}.`}
+  canonicalPath={`/${lang}/tag/${encodedSlug}/page/${currentPage}/`}
+  activeNav="blog"
+  ogImage="/og-blog.svg"
+  twitterImage="/twitter-blog.svg"
+>
+  <section class="mx-auto w-full max-w-[1120px] px-5 pt-10 pb-20 md:px-8 md:pt-12">
+    <header class="space-y-4 pb-10">
+      <a
+        href={`/${lang}/tag/`}
+        class="inline-flex items-center gap-2 text-sm font-medium text-ink-secondary no-underline hover:text-ink"
+      >
+        ← {lang === "zh" ? "全部主题" : "All topics"}
+      </a>
+      <h1 class="text-[34px] leading-tight font-semibold tracking-[-0.025em] text-ink md:text-[48px] md:leading-[1.12]">
+        <span class="text-accent-text">#</span>{tag.name}
+      </h1>
+    </header>
+
+    <div>
+      {
+        visiblePosts.map((post, index) => (
+          <PostRow post={post} index={index} />
+        ))
+      }
+    </div>
+
+    <div class="pt-4">
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        basePath={`/${lang}/tag/${encodedSlug}`}
+      />
+    </div>
+  </section>
+</BaseLayout>

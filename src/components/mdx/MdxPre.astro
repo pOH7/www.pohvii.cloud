@@ -1,0 +1,161 @@
+---
+import type { SimpleIcon } from "simple-icons";
+import {
+  siC,
+  siCplusplus,
+  siCss,
+  siDocker,
+  siDotnet,
+  siGo,
+  siGnubash,
+  siHtml5,
+  siJavascript,
+  siJson,
+  siKotlin,
+  siLua,
+  siMarkdown,
+  siMysql,
+  siNginx,
+  siNodedotjs,
+  siOpenjdk,
+  siPhp,
+  siPostgresql,
+  siPython,
+  siR,
+  siReact,
+  siRuby,
+  siRust,
+  siSwift,
+  siTypescript,
+  siXml,
+  siYaml,
+  siZsh,
+} from "simple-icons";
+
+import MermaidDiagram from "./MermaidDiagram";
+
+const {
+  "data-mermaid-chart": mermaidChart,
+  "data-language": dataLanguage,
+  class: className = "",
+  ...rest
+} = Astro.props as Record<string, unknown> & {
+  "data-mermaid-chart"?: string;
+  "data-language"?: string;
+  class?: string;
+};
+
+const LANGUAGE_ICONS: Partial<Record<string, SimpleIcon>> = {
+  bash: siGnubash,
+  c: siC,
+  "c#": siDotnet,
+  "c++": siCplusplus,
+  cpp: siCplusplus,
+  cs: siDotnet,
+  css: siCss,
+  docker: siDocker,
+  dockerfile: siDocker,
+  go: siGo,
+  golang: siGo,
+  html: siHtml5,
+  java: siOpenjdk,
+  javascript: siJavascript,
+  js: siJavascript,
+  json: siJson,
+  jsx: siReact,
+  kotlin: siKotlin,
+  lua: siLua,
+  markdown: siMarkdown,
+  md: siMarkdown,
+  mdx: siMarkdown,
+  mysql: siMysql,
+  nginx: siNginx,
+  node: siNodedotjs,
+  "node.js": siNodedotjs,
+  nodejs: siNodedotjs,
+  php: siPhp,
+  postgres: siPostgresql,
+  postgresql: siPostgresql,
+  py: siPython,
+  python: siPython,
+  r: siR,
+  rb: siRuby,
+  react: siReact,
+  ruby: siRuby,
+  rs: siRust,
+  rust: siRust,
+  sh: siGnubash,
+  shell: siGnubash,
+  sql: siPostgresql,
+  swift: siSwift,
+  ts: siTypescript,
+  tsx: siReact,
+  typescript: siTypescript,
+  xml: siXml,
+  yaml: siYaml,
+  yml: siYaml,
+  zsh: siZsh,
+};
+
+const lang =
+  typeof dataLanguage === "string" && dataLanguage.trim()
+    ? dataLanguage.trim().toLowerCase()
+    : "text";
+const icon = LANGUAGE_ICONS[lang];
+const iconHex = icon?.hex.toLowerCase();
+const iconFill =
+  icon && iconHex !== "000000" && iconHex !== "ffffff"
+    ? `#${icon.hex}`
+    : "currentColor";
+---
+
+{
+  typeof mermaidChart === "string" ? (
+    <MermaidDiagram client:load chart={mermaidChart} />
+  ) : (
+    <div data-mdx-code-block class="group not-prose">
+      <div class="flex items-center justify-between border-b border-border bg-surface px-4 py-2.5">
+        <span class="inline-flex items-center gap-2 font-mono text-sm text-ink-secondary">
+          {icon ? (
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              class="size-4 shrink-0"
+            >
+              <path d={icon.path} fill={iconFill} />
+            </svg>
+          ) : (
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              class="size-4 shrink-0 text-ink-muted"
+            >
+              <path
+                d="M8 9L4 12L8 15M16 9L20 12L16 15M13 6L11 18"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          )}
+          <span>{lang}</span>
+        </span>
+
+        <button
+          type="button"
+          data-copy-code
+          aria-label="Copy code"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 font-mono text-sm text-ink-muted transition-colors duration-150 hover:bg-elevated hover:text-ink focus-visible:outline-2 focus-visible:outline-accent-text"
+        >
+          <span data-copy-label>Copy</span>
+        </button>
+      </div>
+
+      <div data-mdx-code-scroll class="overflow-x-auto">
+        <pre {...rest} class={className}><slot /></pre>
+      </div>
+    </div>
+  )
+}

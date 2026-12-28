@@ -1,0 +1,35 @@
+<button
+  type="button"
+  data-back-to-top
+  aria-label="Back to top"
+  class="pointer-events-none fixed right-6 bottom-6 z-30 inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-border-strong bg-surface text-ink opacity-0 transition-opacity duration-200 hover:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text data-[visible=true]:pointer-events-auto data-[visible=true]:opacity-100"
+>
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" class="size-[18px]">
+    <path
+      d="M12 19V5M5 12L12 5L19 12"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+</button>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>("[data-back-to-top]");
+  const update = () => {
+    if (!btn) return;
+    btn.dataset.visible = window.scrollY > 300 ? "true" : "false";
+  };
+
+  window.addEventListener("scroll", update, { passive: true });
+  update();
+
+  btn?.addEventListener("click", () => {
+    if (window.__pohviiLenis) {
+      window.__pohviiLenis.scrollTo(0);
+      return;
+    }
+    window.scrollTo({ top: 0 });
+  });
+</script>

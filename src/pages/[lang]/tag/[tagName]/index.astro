@@ -1,0 +1,142 @@
+---
+import Pagination from "@/components/Pagination.astro";
+import PostRow from "@/components/PostRow.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import {
+  BLOG_POSTS_PER_PAGE,
+  getAllTags,
+  getPostsByLang,
+  getPostsByTag,
+  type BlogPost,
+  type TagInfo,
+} from "@/lib/blog";
+import { supportedLangs, type SupportedLang } from "@/lib/i18n";
+import { matchesTagSlug } from "@/lib/tag-slug";
+
+export async function getStaticPaths() {
+  const paths: Array<{
+    params: { lang: SupportedLang; tagName: string };
+    props: {
+      tag: TagInfo;
+      taggedPosts: BlogPost[];
+      relatedTags: TagInfo[];
+    };
+  }> = [];
+
+  for (const lang of supportedLangs) {
+    const [posts, allTags] = await Promise.all([
+      getPostsByLang(lang),
+      getAllTags(lang),
+    ]);
+
+    for (const tag of allTags) {
+      const taggedPosts = getPostsByTag(posts, tag.slug);
+      if (taggedPosts.length === 0) continue;
+
+      const relatedTags = allTags
+        .filter((candidate) => !matchesTagSlug(candidate.name, tag.slug))
+        .slice(0, 10);
+
+      paths.push({
+        params: { lang, tagName: tag.slug },
+        props: { tag, taggedPosts, relatedTags },
+      });
+    }
+  }
+
+  return paths;
+}
+
+const lang = Astro.params.lang as SupportedLang;
+const { tag, taggedPosts, relatedTags } = Astro.props;
+const totalPages = Math.max(
+  1,
+  Math.ceil(taggedPosts.length / BLOG_POSTS_PER_PAGE)
+);
+const visiblePosts = taggedPosts.slice(0, BLOG_POSTS_PER_PAGE);
+const encodedSlug = encodeURIComponent(tag.slug);
+const countLabel =
+  lang === "zh"
+    ? `${taggedPosts.length} 篇文章`
+    : `${taggedPosts.length} ${taggedPosts.length === 1 ? "article" : "articles"}`;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${tag.name} Articles | Léon Zhang`}
+  description={`Discover all articles about ${tag.name} by Léon Zhang.`}
+  canonicalPath={`/${lang}/tag/${encodedSlug}/`}
+  activeNav="blog"
+  ogImage="/og-blog.svg"
+  twitterImage="/twitter-blog.svg"
+>
+  <section class="mx-auto w-full max-w-[1120px] px-5 pt-10 pb-20 md:px-8 md:pt-12">
+    <header class="space-y-5 pb-10">
+      <a
+        href={`/${lang}/tag/`}
+        class="inline-flex items-center gap-2 text-sm font-medium text-ink-secondary no-underline transition-colors duration-150 hover:text-ink"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          class="size-4"
+        >
+          <path
+            d="M19 12H5M5 12L11 6M5 12L11 18"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span>{lang === "zh" ? "全部主题" : "All topics"}</span>
+      </a>
+
+      <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2">
+        <h1 class="text-[34px] leading-tight font-semibold tracking-[-0.025em] text-ink md:text-[48px] md:leading-[1.12] md:tracking-[-0.03em]">
+          <span class="text-accent-text">#</span>{tag.name}
+        </h1>
+        <p class="font-mono text-sm tabular-nums text-ink-muted">
+          {countLabel}
+        </p>
+      </div>
+    </header>
+
+    <div>
+      {
+        visiblePosts.map((post, index) => (
+          <PostRow post={post} index={index} />
+        ))
+      }
+    </div>
+
+    <div class="pt-4">
+      <Pagination
+        currentPage={1}
+        totalPages={totalPages}
+        basePath={`/${lang}/tag/${encodedSlug}`}
+      />
+    </div>
+
+    {
+      relatedTags.length > 0 && (
+        <section class="mt-14 space-y-4 border-t border-border pt-8">
+          <h2 class="text-base font-semibold text-ink">
+            {lang === "zh" ? "其他主题" : "Related topics"}
+          </h2>
+          <div class="flex flex-wrap gap-x-5 gap-y-2 font-mono text-sm text-ink-secondary">
+            {relatedTags.map((rel) => (
+              <a
+                href={`/${lang}/tag/${encodeURIComponent(rel.slug)}/`}
+                class="text-inherit no-underline transition-colors duration-150 hover:text-accent-text"
+              >
+                #{rel.name}
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </section>
+</BaseLayout>

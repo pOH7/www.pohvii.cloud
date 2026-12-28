@@ -1,0 +1,85 @@
+---
+export interface Props {
+  term: string;
+  lang: "en" | "zh";
+}
+
+const { term, lang } = Astro.props;
+const title = lang === "zh" ? "讨论" : "Discussion";
+const fallbackText =
+  lang === "zh"
+    ? "评论基于 GitHub Discussions，配置 Giscus 环境变量后自动启用。"
+    : "Discussion is powered by GitHub Discussions. Configure Giscus environment variables to enable comments.";
+---
+
+<section id="comments" class="scroll-mt-24 py-14">
+  <div class="space-y-6">
+    <h2 class="text-2xl leading-snug font-semibold tracking-[-0.02em] text-ink">
+      {title}
+    </h2>
+    <div
+      data-giscus-root
+      data-term={term}
+      data-lang={lang}
+      data-fallback={fallbackText}
+      class="giscus-container max-w-[740px]"
+    >
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-giscus-root]");
+  if (root) {
+    const repo = __GISCUS_REPO__;
+    const repoId = __GISCUS_REPO_ID__;
+    const category = __GISCUS_CATEGORY__;
+    const categoryId = __GISCUS_CATEGORY_ID__;
+    const term = root.dataset.term ?? "";
+    const lang = root.dataset.lang ?? "en";
+
+    const getMode = (): "dark" | "light" =>
+      document.documentElement.classList.contains("dark") ? "dark" : "light";
+
+    const resolveTheme = (mode: "dark" | "light"): string =>
+      window.location.protocol === "https:"
+        ? `${window.location.origin}/giscus/${mode}.css`
+        : mode;
+
+    if (repo && repoId && category && categoryId) {
+      const script = document.createElement("script");
+      script.src = "https://giscus.app/client.js";
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      script.setAttribute("data-repo", repo);
+      script.setAttribute("data-repo-id", repoId);
+      script.setAttribute("data-category", category);
+      script.setAttribute("data-category-id", categoryId);
+      script.setAttribute("data-mapping", "specific");
+      script.setAttribute("data-term", term);
+      script.setAttribute("data-strict", "1");
+      script.setAttribute("data-reactions-enabled", "1");
+      script.setAttribute("data-emit-metadata", "0");
+      script.setAttribute("data-input-position", "bottom");
+      script.setAttribute("data-theme", resolveTheme(getMode()));
+      script.setAttribute("data-lang", lang);
+      script.setAttribute("data-loading", "lazy");
+      root.appendChild(script);
+
+      const syncTheme = () => {
+        const iframe = root.querySelector<HTMLIFrameElement>(
+          "iframe.giscus-frame"
+        );
+        iframe?.contentWindow?.postMessage(
+          { giscus: { setConfig: { theme: resolveTheme(getMode()) } } },
+          "https://giscus.app"
+        );
+      };
+
+      window.addEventListener("pohvii:theme-change", syncTheme);
+    } else {
+      root.classList.remove("giscus-container");
+      root.innerHTML = `<div class="rounded-lg border border-border bg-surface p-6 text-sm text-ink-secondary">${root.dataset.fallback ?? ""}</div>`;
+    }
+  }
+</script>
