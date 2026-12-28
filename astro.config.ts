@@ -101,6 +101,24 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    css: {
+      postcss: {
+        plugins: [
+          {
+            postcssPlugin: "ibm-plex-font-display",
+            Declaration: {
+              "font-display"(decl) {
+                // Keep the first visible font if Plex misses the initial paint.
+                const file = decl.source?.input.file;
+                if (file && /@fontsource[/\\]ibm-plex-/.test(file)) {
+                  decl.value = "optional";
+                }
+              },
+            },
+          },
+        ],
+      },
+    },
     define: {
       __GISCUS_REPO__: JSON.stringify(
         process.env.PUBLIC_GISCUS_REPO ??
