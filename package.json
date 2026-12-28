@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
+    "preview": "wrangler dev --config wrangler.jsonc --env=\"\" --local",
     "check": "astro check",
     "deploy": "pnpm run build && wrangler deploy --config wrangler.jsonc --env=\"\"",
     "deploy:staging": "pnpm run build && wrangler deploy --config wrangler.jsonc --env staging",

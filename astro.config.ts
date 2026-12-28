@@ -100,7 +100,19 @@ export default defineConfig({
     }),
   },
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [
+      tailwindcss(),
+      {
+        name: "dev-root-redirect",
+        configureServer({ middlewares }) {
+          // Match the Worker before Astro strips the query from static routes.
+          middlewares.use((req, res, next) => {
+            if (req.url?.split("?")[0] !== "/") return next();
+            res.writeHead(307, { Location: `/en${req.url}` }).end();
+          });
+        },
+      },
+    ],
     css: {
       postcss: {
         plugins: [

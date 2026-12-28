@@ -32,7 +32,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm run build && pnpm exec wrangler dev --config wrangler.jsonc --env="" --local --port ${playwrightPort} --ip 127.0.0.1`,
+    command: `pnpm run build && pnpm run preview --port ${playwrightPort} --ip 127.0.0.1`,
     url: playwrightBaseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 300_000,

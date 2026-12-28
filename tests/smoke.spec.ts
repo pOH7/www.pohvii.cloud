@@ -77,6 +77,16 @@ async function getMermaidVisibleWidthRatio(page: Page): Promise<number> {
   });
 }
 
+test("root redirects to the English homepage before rendering HTML", async ({
+  page,
+}) => {
+  const rootResponse = page.waitForResponse("/?ref=test");
+  await page.goto("/?ref=test");
+
+  expect((await rootResponse).status()).toBe(307);
+  await expect(page).toHaveURL("/en/?ref=test");
+});
+
 test("English homepage renders Equilibrium Press monograph layout", async ({
   page,
 }) => {
