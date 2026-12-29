@@ -363,6 +363,59 @@ test("Mermaid diagram fits viewport including fullscreen toggles", async ({
     .toBe(false);
 });
 
+test("Mobile TOC covers the document and keeps only the bottom panel fixed", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/en/blog/testing-comment-system-795aade4/");
+  await expectLenisReady(page);
+
+  const root = page.locator("html");
+  const canvas = await root.evaluate(
+    (el) => getComputedStyle(el).backgroundColor
+  );
+  const open = page.getByRole("button", { name: "Open table of contents" });
+  const dialog = page.getByRole("dialog", { name: "On this page" });
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await open.press("Enter");
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+  await expect(root).not.toHaveCSS("background-color", canvas);
+
+  // Probe the page at Safari's edge sampling points after scrolling.
+  const edges = await dialog.evaluate((panel) => {
+    const x = innerWidth / 2;
+    const top = document.elementFromPoint(x, 4);
+    const bottom = document.elementFromPoint(x, innerHeight - 4);
+    const fixedAncestors = [];
+    for (let el = top; el; el = el.parentElement) {
+      if (["fixed", "sticky"].includes(getComputedStyle(el).position)) {
+        fixedAncestors.push(el.tagName);
+      }
+    }
+    return {
+      backdrop: top?.hasAttribute("data-mobile-toc-close"),
+      fixedAncestors,
+      panel: panel.contains(bottom),
+    };
+  });
+  expect(edges).toEqual({ backdrop: true, fixedAncestors: [], panel: true });
+  await expect(dialog).toHaveCSS("position", "fixed");
+
+  await page.mouse.click(195, 4);
+  await expect(dialog).toBeHidden();
+  await expect(open).toBeFocused();
+  await expect(root).toHaveCSS("background-color", canvas);
+
+  await open.click();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
+  await open.click();
+  await dialog.locator('[data-id="testing-our-comment-system"]').click();
+  await expect(dialog).toBeHidden();
+  await expectTargetNearHeaderOffset(page, "testing-our-comment-system");
+});
+
 test("Article detail supports TOC jump, Comments jump, Back to top, and Keep Reading", async ({
   page,
 }) => {

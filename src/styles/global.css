@@ -122,6 +122,26 @@
   }
 }
 
+/* Safari reads the root color for its edges. Paint the original canvas
+   underneath the TOC backdrop so the page is dimmed only once. */
+html:has(> body > [data-mobile-toc-sheet]:not([hidden])) {
+  @variant max-lg {
+    --toc-dim: 55%;
+    background-color: color-mix(
+      in srgb,
+      var(--bg-canvas),
+      black var(--toc-dim)
+    );
+    background-image: linear-gradient(var(--bg-canvas), var(--bg-canvas));
+
+    > body {
+      position: relative;
+      background-color: transparent;
+      transition: none;
+    }
+  }
+}
+
 /* View Transitions API circular reveal for Theme Toggle */
 @supports (view-transition-name: none) {
   html {

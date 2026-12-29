@@ -77,13 +77,14 @@ const closeLabel = lang === "zh" ? "关闭" : "Close";
         id="mobile-toc-sheet"
         data-mobile-toc-sheet
         hidden
-        class="fixed inset-0 z-50 lg:hidden"
+        class="absolute inset-0 z-50 lg:hidden"
       >
         <button
           type="button"
           data-mobile-toc-close
+          tabindex="-1"
           aria-label="Close table of contents"
-          class="fixed inset-0 bg-black/55 backdrop-blur-xs"
+          class="absolute inset-0 bg-black/(--toc-dim) backdrop-blur-xs"
         />
         <div
           role="dialog"
@@ -141,14 +142,25 @@ const closeLabel = lang === "zh" ? "关闭" : "Close";
   const closeBtns = document.querySelectorAll<HTMLButtonElement>(
     "[data-mobile-toc-close]"
   );
+  const dialogCloseBtn = mobileSheet?.querySelector<HTMLButtonElement>(
+    '[role="dialog"] [data-mobile-toc-close]'
+  );
+
+  // Anchor the backdrop to the full document, outside the article layout.
+  if (mobileSheet) document.body.append(mobileSheet);
 
   const setSheetOpen = (open: boolean) => {
     if (!mobileSheet) return;
     mobileSheet.hidden = !open;
     openBtn?.setAttribute("aria-expanded", String(open));
+    const focusTarget = open ? dialogCloseBtn : openBtn;
+    focusTarget?.focus({ preventScroll: true });
   };
 
   openBtn?.addEventListener("click", () => setSheetOpen(true));
+  mobileSheet?.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setSheetOpen(false);
+  });
   closeBtns.forEach((btn) =>
     btn.addEventListener("click", () => setSheetOpen(false))
   );
