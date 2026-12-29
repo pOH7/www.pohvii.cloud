@@ -1,0 +1,2 @@
+# Wait seven days before resolving newly published dependencies.
+minimumReleaseAge: 10080
