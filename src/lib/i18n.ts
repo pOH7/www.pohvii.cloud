@@ -26,7 +26,11 @@ export function getLanguageSwitchPath(
   const detailPattern = new RegExp(
     `^/${currentLang}/blog/(?!page(?:/|$))[^/]+/?$`
   );
-  if (detailPattern.test(pathname)) {
+  const blogPagePattern = new RegExp(`^/${currentLang}/blog/page/[0-9]+/?$`);
+  if (
+    detailPattern.test(pathname) ||
+    (currentLang !== targetLang && blogPagePattern.test(pathname))
+  ) {
     return `/${targetLang}/blog/`;
   }
 

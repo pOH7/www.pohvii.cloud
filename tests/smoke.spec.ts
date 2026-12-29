@@ -201,6 +201,12 @@ test("Blog index exposes canonical metadata, discovery controls, and pagination"
   await expect(
     page.locator("header nav").getByRole("link", { name: "Blog" })
   ).toHaveAttribute("data-active", "true");
+
+  await page.locator('header [data-locale-link="zh"]').click();
+  await expect(page).toHaveURL(/\/zh\/blog\/$/);
+  await expect(
+    page.getByRole("heading", { name: "博客", level: 1 })
+  ).toBeVisible();
 });
 
 test("Blog search filters articles and supports #tag suggestions and combinations", async ({
