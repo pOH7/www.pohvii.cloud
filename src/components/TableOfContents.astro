@@ -198,6 +198,7 @@ const closeLabel = lang === "zh" ? "关闭" : "Close";
     .map((id) => document.getElementById(id))
     .filter((el): el is HTMLElement => Boolean(el));
 
+  let previousActiveId: string | undefined;
   const updateActive = () => {
     if (headingEls.length === 0) return;
     let activeId = headingEls[0].id;
@@ -209,9 +210,14 @@ const closeLabel = lang === "zh" ? "关闭" : "Close";
         break;
       }
     }
+    if (activeId === previousActiveId) return;
+    previousActiveId = activeId;
+
     tocButtons.forEach((btn) => {
       const isCurrent = btn.dataset.id === activeId;
-      btn.dataset.active = isCurrent ? "true" : "false";
+      const active = String(isCurrent);
+      if (btn.dataset.active === active) return;
+      btn.dataset.active = active;
       if (isCurrent) {
         btn.setAttribute("aria-current", "true");
       } else {

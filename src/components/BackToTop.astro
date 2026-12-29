@@ -19,7 +19,10 @@
   const btn = document.querySelector<HTMLButtonElement>("[data-back-to-top]");
   const update = () => {
     if (!btn) return;
-    btn.dataset.visible = window.scrollY > 300 ? "true" : "false";
+    const visible = String(window.scrollY > 300);
+    if (btn.dataset.visible !== visible) {
+      btn.dataset.visible = visible;
+    }
   };
 
   window.addEventListener("scroll", update, { passive: true });

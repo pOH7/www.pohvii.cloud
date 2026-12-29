@@ -207,7 +207,7 @@ const zhHref = getLanguageSwitchPath(pathname, lang, "zh");
       >
         <div
           data-reading-progress
-          class="h-full w-0 bg-accent-text transition-[width] duration-75 ease-out"
+          class="h-full w-full origin-left transform-[scaleX(0)] bg-accent-text transition-transform duration-75 ease-out will-change-transform"
         />
       </div>
     )
@@ -273,7 +273,10 @@ const zhHref = getLanguageSwitchPath(pathname, lang, "zh");
   const header = document.querySelector<HTMLElement>("[data-site-header]");
   const updateHeaderScroll = () => {
     if (!header) return;
-    header.dataset.scrolled = window.scrollY > 8 ? "true" : "false";
+    const scrolled = String(window.scrollY > 8);
+    if (header.dataset.scrolled !== scrolled) {
+      header.dataset.scrolled = scrolled;
+    }
   };
   window.addEventListener("scroll", updateHeaderScroll, { passive: true });
   updateHeaderScroll();
@@ -282,14 +285,17 @@ const zhHref = getLanguageSwitchPath(pathname, lang, "zh");
     "[data-reading-progress]"
   );
   if (progressEl) {
+    let lastProgress = 0;
     const updateProgress = () => {
       const scrollable =
         document.documentElement.scrollHeight - window.innerHeight;
-      const pct =
+      const progress =
         scrollable > 0
-          ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100))
+          ? Math.min(1, Math.max(0, window.scrollY / scrollable))
           : 0;
-      progressEl.style.width = `${pct}%`;
+      if (progress === lastProgress) return;
+      lastProgress = progress;
+      progressEl.style.transform = `scaleX(${progress})`;
     };
     window.addEventListener("scroll", updateProgress, { passive: true });
     window.addEventListener("resize", updateProgress, { passive: true });
